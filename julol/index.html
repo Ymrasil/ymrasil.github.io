@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Julens Jästa Juveler – julölprovning</title>
+<meta name="theme-color" content="#FBF7EF">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<style>
+  :root{--bg:#FBF7EF;--ink:#1F2A22;--muted:#5E584C;--line:#D9CFBE;--red:#A8322D;--green:#2F5D46;--gold:#B8893A;--card:#fff}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+  button,input,textarea{font:inherit;color:inherit}
+  .wrap{max-width:560px;margin:0 auto;padding:20px 18px 120px}
+  header{display:flex;align-items:center;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:12px;margin-bottom:18px}
+  h1{font-family:Fraunces,serif;font-weight:800;font-size:30px;line-height:1.05;margin:0}
+  .sub{font-size:11px;font-weight:600;letter-spacing:1.8px;text-transform:uppercase;color:var(--red);margin-top:5px}
+  h2{font-family:Fraunces,serif;font-weight:800;font-size:24px;margin:0 0 4px}
+  .muted{color:var(--muted)}
+  .small{font-size:13px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:999px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer;text-decoration:none}
+  .btn.ghost{background:transparent;color:var(--ink)}
+  .btn.red{background:var(--red);border-color:var(--red)}
+  .btn.full{width:100%}
+  .field{display:flex;flex-direction:column;gap:6px}
+  .field label{font-size:13px;font-weight:600}
+  input[type=text],input[type=number],textarea{width:100%;min-height:48px;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-size:16px}
+  textarea{min-height:72px;resize:vertical}
+  input:focus,textarea:focus{outline:3px solid #2F5D4655;border-color:var(--green)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+  .beerhead{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+  .num{flex:0 0 auto;width:62px;height:62px;border-radius:50%;border:2px dashed currentColor;display:flex;align-items:center;justify-content:center;font-family:Fraunces,serif;font-weight:800;font-size:32px}
+  .beername{font-family:Fraunces,serif;font-weight:800;font-size:20px;line-height:1.15}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0}
+  .row span{font-size:15px;font-weight:500}
+  .dots{display:flex;gap:6px}
+  .dot{width:44px;height:44px;border-radius:50%;border:2px solid currentColor;background:transparent;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:inherit}
+  .dot[aria-pressed=true]{background:currentColor}
+  .dot[aria-pressed=true] i{color:#fff}
+  .dot i{font-style:normal;color:var(--muted)}
+  .total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);margin-top:8px;padding-top:10px;font-weight:600}
+  .total b{font-family:Fraunces,serif;font-size:26px}
+  .guess{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  .tabs{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:2px solid var(--ink);display:flex;justify-content:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+  .tabs button{flex:1;max-width:180px;min-height:48px;border-radius:999px;border:2px solid var(--ink);background:transparent;font-weight:600;cursor:pointer}
+  .tabs button[aria-current=true]{background:var(--ink);color:var(--bg)}
+  .qr{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;justify-content:center}
+  .qr svg{width:100%;max-width:300px;height:auto}
+  .rank{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .rank:last-child{border-bottom:0}
+  .pos{font-family:Fraunces,serif;font-weight:800;font-size:28px;width:34px;text-align:center}
+  .bar{height:10px;border-radius:6px;background:#EFE8DA;overflow:hidden;margin-top:6px}
+  .bar>div{height:100%}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+  th{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
+  td.r,th.r{text-align:right;white-space:nowrap}
+  .toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--green);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;box-shadow:0 6px 20px #0003;z-index:9;max-width:90vw}
+  .saved{font-size:12px;color:var(--green);font-weight:600;height:16px}
+  .award{display:flex;gap:12px;align-items:center;padding:12px;border-radius:12px;background:#F4EEE2;margin-top:10px}
+  .award b{font-family:Fraunces,serif;font-size:19px}
+  .stack{display:flex;flex-direction:column;gap:14px}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="#A8322D" stroke-width="2.4" stroke-linecap="round"><path d="M20 3v34M5.3 11.5l29.4 17M5.3 28.5l29.4-17"/><path d="M16 6l4 4 4-4M16 34l4-4 4 4M6 16.5l5.5-1.5-1.5-5.5M34 23.5l-5.5 1.5 1.5 5.5M6 23.5l5.5 1.5-1.5 5.5M34 16.5l-5.5-1.5 1.5-5.5"/></svg>
+    <div>
+      <h1>Julens Jästa Juveler</h1>
+      <div class="sub">Tomtens Törstiga Testpanel</div>
+    </div>
+  </header>
+
+  <!-- Inloggning -->
+  <section id="vJoin" hidden>
+    <div class="stack">
+      <p style="margin:0;font-size:17px;line-height:1.5">Välkommen till kvällens julölprovning! Fyra öl, provas i nummerordning. Sätt betyg, gissa pris och styrka, och skicka dina poäng till värden när du är klar.</p>
+      <div class="field"><label for="name">Ditt namn, testpanelist</label><input id="name" type="text" autocomplete="given-name" maxlength="30" placeholder="t.ex. Anna"></div>
+      <button class="btn full red" id="joinBtn">Gå med i testpanelen</button>
+    </div>
+  </section>
+
+  <!-- Betyg -->
+  <section id="vScore" hidden>
+    <p class="muted small" style="margin:0 0 14px">Inloggad som <b id="me"></b> · <button id="logout" style="background:none;border:0;text-decoration:underline;cursor:pointer;padding:0;color:inherit;font-size:13px">byt namn</button><br>Tryck på ringarna: 1 = inte alls, 5 = fantastiskt. Allt sparas i din mobil.</p>
+    <div id="beers"></div>
+    <div class="card stack">
+      <h2>Klar?</h2>
+      <p class="muted" style="margin:0">Skicka dina poäng till värden. Antingen via sms/meddelande, eller så scannar värden QR-koden på din skärm.</p>
+      <button class="btn full red" id="sendBtn">Skicka mina poäng</button>
+      <button class="btn full ghost" id="qrBtn">Visa min QR-kod</button>
+      <div id="myQr" hidden class="stack"><div class="qr" id="myQrBox"></div><p class="muted small" style="margin:0;text-align:center">Låt värden scanna med mobilkameran.</p></div>
+    </div>
+  </section>
+
+  <!-- Topplista -->
+  <section id="vTop" hidden>
+    <div class="card stack">
+      <h2>Topplista</h2>
+      <p class="muted small" style="margin:0" id="topInfo"></p>
+      <div id="ranking"></div>
+    </div>
+    <div class="card stack" id="facitCard">
+      <h2>Facit</h2>
+      <div id="facitHidden" class="stack">
+        <p class="muted" style="margin:0">Styrka, pris och vem som gissade bäst. Avslöja när alla har skickat in.</p>
+        <button class="btn full red" id="revealBtn">Avslöja facit</button>
+      </div>
+      <div id="facitShown" hidden class="stack"></div>
+    </div>
+    <div class="card stack">
+      <h2>Bjud in gästerna</h2>
+      <p class="muted small" style="margin:0">Låt gästerna scanna koden för att gå med.</p>
+      <div class="qr" id="joinQr"></div>
+      <button class="btn full ghost" id="clearBtn">Nollställ topplistan</button>
+    </div>
+  </section>
+</div>
+
+<nav class="tabs" id="tabs" hidden>
+  <button id="tScore" aria-current="true">Mina betyg</button>
+  <button id="tTop" aria-current="false">Topplista</button>
+</nav>
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script>
+(function(){
+  var BEERS = [
+    {name:"Slottets Julöl", brew:"Halmstad Brygghus", c:"#2F5D46"},
+    {name:"Jämtlands Julöl", brew:"Jämtlands Bryggeri", c:"#9A6F28"},
+    {name:"Vreta Kloster Julöl", brew:"Vreta Kloster Bryggeri", c:"#A8322D"},
+    {name:"N'Ice Chouffe", brew:"Brasserie d'Achouffe", c:"#1F2A22"}
+  ];
+  // Facit (styrka, pris, volym, kr/l) – lätt dolt så ingen fuskar i källkoden
+  var F = JSON.parse(atob("W1s1LjksMzEuNCwiMzMgY2wiLCI5NSwxNSJdLFs2LjUsMjYuOSwiMzMgY2wiLCI4MSw1MiJdLFsxMC4yLDU5LjksIjMzIGNsIiwiMTgxLDUyIl0sWzEwLDcyLjEsIjc1IGNsIiwiOTYsMTMiXV0="));
+  var CATS = ["Doft","Smak","Eftersmak","Julkänsla"];
+  var BASE = location.origin + location.pathname;
+  var K_ME="jjj-me", K_SC="jjj-scores", K_RES="jjj-results", K_REV="jjj-reveal";
+
+  function load(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+  function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+  function $(id){return document.getElementById(id)}
+  function el(tag,attrs,kids){var e=document.createElement(tag);if(attrs)for(var a in attrs){if(a==="text")e.textContent=attrs[a];else if(a==="style")e.style.cssText=attrs[a];else e.setAttribute(a,attrs[a])}(kids||[]).forEach(function(k){if(k)e.appendChild(k)});return e}
+  function fmt(n,d){return (Math.round(n*Math.pow(10,d))/Math.pow(10,d)).toFixed(d).replace(".",",")}
+  function num(v){if(v===""||v==null)return null;var n=parseFloat(String(v).replace(",","."));return isNaN(n)?null:n}
+  function toast(t){var x=$("toast");x.textContent=t;x.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){x.hidden=true},3200)}
+
+  var me = load(K_ME,null);
+  var scores = load(K_SC,null) || BEERS.map(function(){return {r:[0,0,0,0],p:"",a:"",n:""}});
+
+  // ---- ta emot resultat via länk ----
+  function b64e(s){return btoa(unescape(encodeURIComponent(s))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+  function b64d(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return decodeURIComponent(escape(atob(s)))}
+  var view = "score";
+  var m = location.hash.match(/r=([A-Za-z0-9_-]+)/);
+  if(m){
+    try{
+      var d = JSON.parse(b64d(m[1]));
+      if(d && typeof d.n==="string" && Array.isArray(d.s) && d.s.length===4){
+        var res = load(K_RES,{});
+        res[d.n.slice(0,30)] = d.s.map(function(b){return [0,1,2,3,4,5].map(function(i){var v=Number(b[i]);return isFinite(v)?v:0})});
+        save(K_RES,res);
+        setTimeout(function(){toast(d.n.slice(0,30)+" är tillagd i topplistan")},300);
+        view="top";
+      }
+    }catch(e){}
+    history.replaceState(null,"",BASE);
+  }
+  if(location.hash==="#topplista"){view="top"}
+
+  function payload(){
+    return {n:me, s:scores.map(function(b){return [b.r[0],b.r[1],b.r[2],b.r[3],num(b.p)||0,num(b.a)||0]})};
+  }
+  function resultUrl(){return BASE+"#r="+b64e(JSON.stringify(payload()))}
+  function qrSvg(text){
+    if(typeof qrcode!=="function")return null;
+    var q=qrcode(0,"M");q.addData(text);q.make();
+    var wrap=document.createElement("div");wrap.innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true});
+    var svg=wrap.firstChild;svg.setAttribute("role","img");svg.setAttribute("aria-label","QR-kod");return svg;
+  }
+
+  // ---- betyg ----
+  var savedTimers=[];
+  function buildBeers(){
+    var box=$("beers");box.textContent="";
+    BEERS.forEach(function(b,i){
+      var s=scores[i];
+      var tot=el("b",{text:String(s.r.reduce(function(a,c){return a+c},0))});
+      var saved=el("div",{class:"saved"});
+      function mark(){tot.textContent=String(s.r.reduce(function(a,c){return a+c},0));save(K_SC,scores);saved.textContent="Sparat ✓";clearTimeout(savedTimers[i]);savedTimers[i]=setTimeout(function(){saved.textContent=""},1500)}
+      var rows=CATS.map(function(cat,ci){
+        var dots=el("div",{class:"dots",role:"group","aria-label":cat+" för "+b.name,style:"color:"+b.c});
+        for(var v=1;v<=5;v++){(function(v){
+          var d=el("button",{class:"dot",type:"button","aria-label":cat+" "+v+" av 5","aria-pressed":String(s.r[ci]>=v)},[el("i",{text:String(v)})]);
+          d.addEventListener("click",function(){s.r[ci]=(s.r[ci]===v?v-1:v);[].forEach.call(dots.children,function(x,xi){x.setAttribute("aria-pressed",String(s.r[ci]>=xi+1))});mark()});
+          dots.appendChild(d);
+        })(v)}
+        return el("div",{class:"row"},[el("span",{text:cat}),dots]);
+      });
+      function inp(id,label,key,mode,ph){
+        var f=el("input",{id:id,type:"text",inputmode:mode,placeholder:ph,maxlength:"8"});f.value=s[key];
+        f.addEventListener("input",function(){s[key]=f.value;mark()});
+        return el("div",{class:"field"},[el("label",{for:id,text:label}),f]);
+      }
+      var notes=el("textarea",{id:"n"+i,placeholder:"Smakar som pepparkaka och ...",maxlength:"300"});notes.value=s.n;
+      notes.addEventListener("input",function(){s.n=notes.value;mark()});
+      var card=el("article",{class:"card"},[
+        el("div",{class:"beerhead"},[el("div",{class:"num",style:"color:"+b.c,text:String(i+1)}),el("div",{},[el("div",{class:"beername",text:b.name}),el("div",{class:"muted small",text:b.brew})])]),
+      ].concat(rows).concat([
+        el("div",{class:"total"},[el("span",{text:"Totalt av 20"}),tot]),
+        el("div",{class:"guess"},[inp("p"+i,"Prisgissning (kr)","p","decimal","kr"),inp("a"+i,"Styrkegissning (%)","a","decimal","%")]),
+        el("div",{class:"field",style:"margin-top:12px"},[el("label",{for:"n"+i,text:"Anteckningar"}),notes]),
+        saved
+      ]));
+      box.appendChild(card);
+    });
+  }
+
+  // ---- topplista ----
+  function renderTop(){
+    var res=load(K_RES,{});var names=Object.keys(res);
+    $("topInfo").textContent = names.length ? names.length+" testpanelister: "+names.join(", ") : "Inga poäng ännu. När gästerna skickar sina poäng öppnar du länken eller scannar deras QR-kod på den här enheten.";
+    var stats=BEERS.map(function(b,i){var sum=0,c=0;names.forEach(function(n){var t=res[n][i].slice(0,4).reduce(function(a,x){return a+x},0);if(t>0){sum+=t;c++}});return {i:i,avg:c?sum/c:0,c:c}});
+    stats.sort(function(a,b){return b.avg-a.avg});
+    var box=$("ranking");box.textContent="";
+    stats.forEach(function(s,pos){
+      var b=BEERS[s.i];
+      box.appendChild(el("div",{class:"rank"},[
+        el("div",{class:"pos",style:"color:"+b.c,text:String(pos+1)}),
+        el("div",{style:"flex:1;min-width:0"},[
+          el("div",{style:"display:flex;justify-content:space-between;gap:8px"},[el("b",{text:b.name}),el("b",{text:s.c?fmt(s.avg,1)+" / 20":"–"})]),
+          el("div",{class:"bar"},[el("div",{style:"width:"+(s.avg/20*100)+"%;background:"+b.c})]),
+          el("div",{class:"muted small",style:"margin-top:4px",text:s.c+" röster"})
+        ])
+      ]));
+    });
+    var rev=load(K_REV,false);$("facitHidden").hidden=rev;$("facitShown").hidden=!rev;
+    if(rev)renderFacit(res,names);
+  }
+  function renderFacit(res,names){
+    var box=$("facitShown");box.textContent="";
+    var t=el("table",{},[el("thead",{},[el("tr",{},[el("th",{text:"Öl"}),el("th",{class:"r",text:"Styrka"}),el("th",{class:"r",text:"Pris"}),el("th",{class:"r",text:"kr/l"})])])]);
+    var tb=el("tbody");
+    BEERS.forEach(function(b,i){tb.appendChild(el("tr",{},[el("td",{},[el("b",{text:(i+1)+". "+b.name,style:"color:"+b.c})]),el("td",{class:"r",text:(i===3?"ca ":"")+fmt(F[i][0],1)+" %"}),el("td",{class:"r",text:fmt(F[i][1],2)+" kr"}),el("td",{class:"r",text:F[i][3]})]))});
+    t.appendChild(tb);box.appendChild(t);
+    if(!names.length)return;
+    function best(idx,unit,dec){
+      var scored=names.map(function(n){var err=0,ok=0;res[n].forEach(function(b,i){if(b[idx]>0){err+=Math.abs(b[idx]-F[i][idx===4?1:0]);ok++}});return {n:n,err:err,ok:ok}}).filter(function(x){return x.ok===4});
+      scored.sort(function(a,b){return a.err-b.err});return scored;
+    }
+    [["Bästa prisgissare",4,"kr",2],["Bästa styrkegissare",5,"procentenheter",1]].forEach(function(a){
+      var list=best(a[1]);
+      if(!list.length){box.appendChild(el("p",{class:"muted small",style:"margin:0",text:a[0]+": ingen har gissat på alla fyra."}));return}
+      box.appendChild(el("div",{class:"award"},[
+        el("div",{},[el("div",{class:"small muted",text:a[0]}),el("b",{text:list[0].n}),el("div",{class:"small muted",text:"Totalt fel: "+fmt(list[0].err,a[3])+" "+a[2]})])
+      ]));
+    });
+    var g=el("table",{},[el("thead",{},[el("tr",{},[el("th",{text:"Gissningar"}),el("th",{class:"r",text:"1"}),el("th",{class:"r",text:"2"}),el("th",{class:"r",text:"3"}),el("th",{class:"r",text:"4"})])])]);
+    var gb=el("tbody");
+    names.forEach(function(n){
+      gb.appendChild(el("tr",{},[el("td",{},[el("b",{text:n}),el("div",{class:"muted small",text:"pris / styrka"})])].concat(res[n].map(function(b){return el("td",{class:"r",text:(b[4]?fmt(b[4],0):"–")+" kr\n"+(b[5]?fmt(b[5],1):"–")+" %",style:"white-space:pre-line"})}))));
+    });
+    g.appendChild(gb);box.appendChild(g);
+  }
+
+  // ---- navigering ----
+  function show(v){
+    view=v;
+    $("vJoin").hidden = !(v==="score" && !me);
+    $("vScore").hidden = !(v==="score" && me);
+    $("vTop").hidden = v!=="top";
+    $("tabs").hidden = !me && v!=="top";
+    $("tScore").setAttribute("aria-current",String(v==="score"));
+    $("tTop").setAttribute("aria-current",String(v==="top"));
+    if(v==="score"&&me){$("me").textContent=me;buildBeers()}
+    if(v==="top"){renderTop();var jq=$("joinQr");jq.textContent="";var s=qrSvg(BASE);if(s)jq.appendChild(s);else jq.textContent=BASE}
+    window.scrollTo(0,0);
+  }
+  $("joinBtn").addEventListener("click",function(){var n=$("name").value.trim();if(!n){$("name").focus();return}me=n.slice(0,30);save(K_ME,me);show("score")});
+  $("name").addEventListener("keydown",function(e){if(e.key==="Enter")$("joinBtn").click()});
+  $("logout").addEventListener("click",function(){me=null;save(K_ME,null);show("score")});
+  $("tScore").addEventListener("click",function(){show("score")});
+  $("tTop").addEventListener("click",function(){show("top")});
+  $("sendBtn").addEventListener("click",function(){
+    var url=resultUrl();
+    var text="Mina poäng från julölprovningen – "+me;
+    if(navigator.share){navigator.share({title:"Julens Jästa Juveler",text:text,url:url}).catch(function(){})}
+    else if(navigator.clipboard){navigator.clipboard.writeText(url).then(function(){toast("Länken är kopierad – skicka den till värden")})}
+    else{prompt("Kopiera länken och skicka till värden:",url)}
+  });
+  $("qrBtn").addEventListener("click",function(){var box=$("myQrBox");box.textContent="";var s=qrSvg(resultUrl());if(s)box.appendChild(s);$("myQr").hidden=false;$("myQr").scrollIntoView({behavior:"smooth",block:"center"})});
+  $("revealBtn").addEventListener("click",function(){if(confirm("Avslöja facit för alla som tittar på den här skärmen?")){save(K_REV,true);renderTop()}});
+  $("clearBtn").addEventListener("click",function(){if(confirm("Ta bort alla inskickade poäng och dölj facit igen?")){save(K_RES,{});save(K_REV,false);renderTop()}});
+
+  show(view);
+})();
+</script>
+</body>
+</html>
