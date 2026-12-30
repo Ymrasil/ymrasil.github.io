@@ -1,511 +1,304 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="sv">
 <head>
 <meta charset="utf-8">
-<title>Glufsjakten</title>
-<meta name="robots" content="noindex,nofollow">
-<meta name="claude:search" content="Ett snowboardspel för mobilen på svenska. Leon åker nerför sex julbanor, väjer för granar, stenar och andra åkare och flyr från trollet Storglufsen. Varje bana ger en bokstav, och bokstäverna blir ett ordpussel på slutet. Tecknad vinterkväll med norrsken. Julspel, skattjakt, ledtrådsspel.">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Julens Jästa Juveler – julölprovning</title>
+<meta name="theme-color" content="#FBF7EF">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <style>
-:root{color-scheme:dark;--night:#12264a;--snow:#f3f8fc;--red:#d92f3c;--redd:#9c1d2b;--gold:#ffc94d;--ink:#14233f}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--night);color:var(--snow);font:600 17px/1.45 Nunito,system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
-#stage{position:fixed;inset:0;margin:auto;overflow:hidden;background:var(--night)}
-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-h1,h2,.big{font-family:"Lilita One",Impact,sans-serif;font-weight:400;margin:0;line-height:1.02;text-wrap:balance}
-p{margin:0}
-button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
-button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
-.go{font-family:"Lilita One",Impact,sans-serif;font-size:25px;background:var(--red);color:#fff;padding:13px 34px 15px;border-radius:16px;box-shadow:0 6px 0 var(--redd);min-height:56px}
-.go:active{transform:translateY(4px);box-shadow:0 2px 0 var(--redd)}
-.quiet{min-height:44px;padding:8px 14px;text-decoration:underline;text-underline-offset:4px;font-weight:800;font-size:16px}
-#hud{position:absolute;inset:0 0 auto;padding:12px 12px 0;display:flex;gap:10px;align-items:center;pointer-events:none}
-#hud button{pointer-events:auto;width:44px;height:44px;border-radius:13px;background:#12264acc;display:grid;place-items:center;flex:none}
-#hud svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-#mid{flex:1;background:#12264acc;border-radius:13px;height:44px;padding:7px 14px;position:relative}
-#bar{position:relative;height:8px;margin-top:4px;border-radius:9px;background:#ffffff33}
-#bar i{position:absolute;inset:0 auto 0 0;background:var(--gold);border-radius:9px}
-#bar b{position:absolute;top:50%;width:16px;height:16px;margin:-8px;border-radius:50%;border:3px solid #fff}
-#me{background:var(--red)}#tr{background:#7a67c0}
-#pips{display:flex;gap:5px;margin-top:6px;justify-content:center}
-#pips s{width:17px;height:6px;border-radius:4px;background:#ffffff33}
-#pips s.on{background:#ff6b76}
-#msg{position:absolute;left:0;right:0;top:20%;text-align:center;font-family:"Lilita One",Impact,sans-serif;font-size:34px;color:#fff;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;opacity:0;pointer-events:none;transition:opacity .25s}
-#msg.on{opacity:1}
-.scr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:26px 22px max(26px,env(safe-area-inset-bottom));gap:14px;overflow:auto}
-[hidden]{display:none!important}
-#title{justify-content:space-between}
-#title h1{font-size:clamp(50px,16.5cqw,82px);color:#fff;text-shadow:0 5px 0 var(--redd)}
-#stage{container-type:inline-size}
-#title .top{display:grid;gap:8px;max-width:360px}
-#title .bot{display:grid;gap:12px;justify-items:center}
-.card{justify-content:center;background:#0e1f40d9}
-.card h2{font-size:clamp(34px,10.5cqw,50px)}
-.card p{max-width:320px}
-.row{display:flex;gap:7px;justify-content:center}
-.ball{width:44px;height:50px;position:relative;font:400 25px/1 "Lilita One",Impact,sans-serif;display:grid;place-items:center;padding-top:7px;color:#ffffff66;border-radius:12px}
-.ball::before{content:"";position:absolute;inset:7px 0.5px 0;border-radius:50%;background:#2b4677;box-shadow:inset -5px -5px 0 #00000026}
-.ball::after{content:"";position:absolute;top:0;left:50%;width:12px;height:9px;margin-left:-6px;border-radius:3px;background:#8fa3c4}
-.ball span{position:relative}
-.ball.got{color:#fff}.ball.got::before{background:var(--red)}.ball.got::after{background:var(--gold)}
-.ball.now::before{background:#3f66a8;outline:3px solid var(--gold)}.ball.now{color:#fff}
-#letter{width:150px;height:166px;font-size:92px;padding-top:16px;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
-#letter::before{inset:16px 0 0;box-shadow:inset -14px -14px 0 #00000026}
-#letter::after{width:36px;height:22px;margin-left:-18px;border-radius:6px}
-@keyframes pop{from{transform:scale(0) rotate(-40deg)}}
-.slots,.tiles{display:flex;gap:7px;justify-content:center}
-.slots button,.tiles button{width:clamp(44px,13.4cqw,58px);height:62px;border-radius:12px;font:400 32px/1 "Lilita One",Impact,sans-serif}
-.slots button{background:#1d3866;border:3px dashed #6f8cc0}
-.slots button.f{background:var(--gold);color:var(--ink);border:0}
-.tiles button{background:var(--snow);color:var(--ink);box-shadow:0 5px 0 #a9bcd2}
-.tiles button.used{visibility:hidden}
-.bad{animation:sh .45s}
-@keyframes sh{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
-#win .big{font-size:clamp(62px,21cqw,104px);color:var(--gold);text-shadow:0 6px 0 var(--redd)}
-#win{background:none;justify-content:space-between}#win>div:last-child{color:var(--ink)}
-@media(max-height:620px){.scr{padding-block:14px;gap:9px}#title h1{font-size:44px}#letter{width:100px;height:112px;font-size:60px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  :root{--bg:#FBF7EF;--ink:#1F2A22;--muted:#5E584C;--line:#D9CFBE;--red:#A8322D;--green:#2F5D46;--gold:#B8893A;--card:#fff}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+  button,input,textarea{font:inherit;color:inherit}
+  .wrap{max-width:560px;margin:0 auto;padding:20px 18px 120px}
+  header{display:flex;align-items:center;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:12px;margin-bottom:18px}
+  h1{font-family:Fraunces,serif;font-weight:800;font-size:30px;line-height:1.05;margin:0}
+  .sub{font-size:11px;font-weight:600;letter-spacing:1.8px;text-transform:uppercase;color:var(--red);margin-top:5px}
+  h2{font-family:Fraunces,serif;font-weight:800;font-size:24px;margin:0 0 4px}
+  .muted{color:var(--muted)}
+  .small{font-size:13px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:999px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer;text-decoration:none}
+  .btn.ghost{background:transparent;color:var(--ink)}
+  .btn.red{background:var(--red);border-color:var(--red)}
+  .btn.full{width:100%}
+  .field{display:flex;flex-direction:column;gap:6px}
+  .field label{font-size:13px;font-weight:600}
+  input[type=text],input[type=number],textarea{width:100%;min-height:48px;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-size:16px}
+  textarea{min-height:72px;resize:vertical}
+  input:focus,textarea:focus{outline:3px solid #2F5D4655;border-color:var(--green)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+  .beerhead{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+  .num{flex:0 0 auto;width:62px;height:62px;border-radius:50%;border:2px dashed currentColor;display:flex;align-items:center;justify-content:center;font-family:Fraunces,serif;font-weight:800;font-size:32px}
+  .beername{font-family:Fraunces,serif;font-weight:800;font-size:20px;line-height:1.15}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0}
+  .row span{font-size:15px;font-weight:500}
+  .dots{display:flex;gap:6px}
+  .dot{width:44px;height:44px;border-radius:50%;border:2px solid currentColor;background:transparent;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:inherit}
+  .dot[aria-pressed=true]{background:currentColor}
+  .dot[aria-pressed=true] i{color:#fff}
+  .dot i{font-style:normal;color:var(--muted)}
+  .total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);margin-top:8px;padding-top:10px;font-weight:600}
+  .total b{font-family:Fraunces,serif;font-size:26px}
+  .guess{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  .tabs{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:2px solid var(--ink);display:flex;justify-content:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+  .tabs button{flex:1;max-width:180px;min-height:48px;border-radius:999px;border:2px solid var(--ink);background:transparent;font-weight:600;cursor:pointer}
+  .tabs button[aria-current=true]{background:var(--ink);color:var(--bg)}
+  .qr{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;justify-content:center}
+  .qr svg{width:100%;max-width:300px;height:auto}
+  .rank{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .rank:last-child{border-bottom:0}
+  .pos{font-family:Fraunces,serif;font-weight:800;font-size:28px;width:34px;text-align:center}
+  .bar{height:10px;border-radius:6px;background:#EFE8DA;overflow:hidden;margin-top:6px}
+  .bar>div{height:100%}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+  th{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
+  td.r,th.r{text-align:right;white-space:nowrap}
+  .toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--green);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;box-shadow:0 6px 20px #0003;z-index:9;max-width:90vw}
+  .saved{font-size:12px;color:var(--green);font-weight:600;height:16px}
+  .award{display:flex;gap:12px;align-items:center;padding:12px;border-radius:12px;background:#F4EEE2;margin-top:10px}
+  .award b{font-family:Fraunces,serif;font-size:19px}
+  .stack{display:flex;flex-direction:column;gap:14px}
+  [hidden]{display:none!important}
 </style>
 </head>
 <body>
-<div id="stage">
-<canvas id="c" aria-label="Spelplan"></canvas>
-<div id="hud" hidden>
-  <button id="bPause" aria-label="Pausa"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
-  <div id="mid"><div id="bar"><i id="fill"></i><b id="tr"></b><b id="me"></b></div><div id="pips"><s></s><s></s><s></s><s></s><s></s></div></div>
-  <button id="bSnd" aria-label="Ljud av eller på"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path id="wav" d="M17 9q2.500 3 0 6"/></svg></button>
+<div class="wrap">
+  <header>
+    <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="#A8322D" stroke-width="2.4" stroke-linecap="round"><path d="M20 3v34M5.3 11.5l29.4 17M5.3 28.5l29.4-17"/><path d="M16 6l4 4 4-4M16 34l4-4 4 4M6 16.5l5.5-1.5-1.5-5.5M34 23.5l-5.5 1.5 1.5 5.5M6 23.5l5.5 1.5-1.5 5.5M34 16.5l-5.5-1.5 1.5-5.5"/></svg>
+    <div>
+      <h1>Julens Jästa Juveler</h1>
+      <div class="sub">Tomtens Törstiga Testpanel</div>
+    </div>
+  </header>
+
+  <!-- Inloggning -->
+  <section id="vJoin" hidden>
+    <div class="stack">
+      <p style="margin:0;font-size:17px;line-height:1.5">Välkommen till kvällens julölprovning! Fyra öl, provas i nummerordning. Sätt betyg, gissa pris och styrka, och skicka dina poäng till värden när du är klar.</p>
+      <div class="field"><label for="name">Ditt namn, testpanelist</label><input id="name" type="text" autocomplete="given-name" maxlength="30" placeholder="t.ex. Anna"></div>
+      <button class="btn full red" id="joinBtn">Gå med i testpanelen</button>
+    </div>
+  </section>
+
+  <!-- Betyg -->
+  <section id="vScore" hidden>
+    <p class="muted small" style="margin:0 0 14px">Inloggad som <b id="me"></b> · <button id="logout" style="background:none;border:0;text-decoration:underline;cursor:pointer;padding:0;color:inherit;font-size:13px">byt namn</button><br>Tryck på ringarna: 1 = inte alls, 5 = fantastiskt. Allt sparas i din mobil.</p>
+    <div id="beers"></div>
+    <div class="card stack">
+      <h2>Klar?</h2>
+      <p class="muted" style="margin:0">Skicka dina poäng till värden. Antingen via sms/meddelande, eller så scannar värden QR-koden på din skärm.</p>
+      <button class="btn full red" id="sendBtn">Skicka mina poäng</button>
+      <button class="btn full ghost" id="qrBtn">Visa min QR-kod</button>
+      <div id="myQr" hidden class="stack"><div class="qr" id="myQrBox"></div><p class="muted small" style="margin:0;text-align:center">Låt värden scanna med mobilkameran.</p></div>
+    </div>
+  </section>
+
+  <!-- Topplista -->
+  <section id="vTop" hidden>
+    <div class="card stack">
+      <h2>Topplista</h2>
+      <p class="muted small" style="margin:0" id="topInfo"></p>
+      <div id="ranking"></div>
+    </div>
+    <div class="card stack" id="facitCard">
+      <h2>Facit</h2>
+      <div id="facitHidden" class="stack">
+        <p class="muted" style="margin:0">Styrka, pris och vem som gissade bäst. Avslöja när alla har skickat in.</p>
+        <button class="btn full red" id="revealBtn">Avslöja facit</button>
+      </div>
+      <div id="facitShown" hidden class="stack"></div>
+    </div>
+    <div class="card stack">
+      <h2>Bjud in gästerna</h2>
+      <p class="muted small" style="margin:0">Låt gästerna scanna koden för att gå med.</p>
+      <div class="qr" id="joinQr"></div>
+      <button class="btn full ghost" id="clearBtn">Nollställ topplistan</button>
+    </div>
+  </section>
 </div>
-<div id="msg" role="status"></div>
 
-<section class="scr" id="title">
-  <div class="top"><h1>Glufs&shy;jakten</h1><p>Storglufsen har snott Leons julklapp och slängt ledtråden i backen. Sex banor, sex bokstäver.</p></div>
-  <div class="bot"><div class="row" id="balls"></div><button class="go" id="bStart">Åk!</button></div>
-</section>
-
-<section class="scr card" id="intro" hidden>
-  <p id="iNo"></p><h2 id="iName"></h2><p id="iTip"></p>
-  <p id="iHow">Dra fingret i sidled för att svänga. Tryck till för att hoppa. Fem polkagrisar ger turbo.</p>
-  <button class="go" id="bGo">Kör</button>
-</section>
-
-<section class="scr card" id="pause" hidden>
-  <h2>Paus</h2><button class="go" id="bRes">Fortsätt</button><button class="quiet" id="bMenu">Till startsidan</button>
-</section>
-
-<section class="scr card" id="lost" hidden>
-  <h2>Glufsad!</h2><p id="lTxt"></p><button class="go" id="bRetry">Försök igen</button><button class="quiet" id="bMenu2">Till startsidan</button>
-</section>
-
-<section class="scr card" id="clear" hidden>
-  <h2>Du hann undan!</h2><div class="ball got" id="letter"><span></span></div><p id="cTxt"></p>
-  <div class="row" id="balls2"></div><button class="go" id="bNext">Nästa bana</button>
-</section>
-
-<section class="scr card" id="puz" hidden>
-  <h2>Vad blir ordet?</h2><p id="pTxt">Tryck på bokstäverna i rätt ordning, så vet du var julklappen är.</p>
-  <div class="slots" id="slots"></div><div class="tiles" id="tiles"></div>
-  <button class="quiet" id="bMenu3">Till startsidan</button>
-</section>
-
-<section class="scr" id="win" hidden>
-  <div><p>Storglufsen är lurad. Leta här:</p><div class="big">TAKBOX</div></div>
-  <div><h2 style="font-size:34px">God jul, Leon!</h2><p id="wTxt"></p><button class="quiet" id="bMenu4">Till startsidan</button></div>
-</section>
-</div>
+<nav class="tabs" id="tabs" hidden>
+  <button id="tScore" aria-current="true">Mina betyg</button>
+  <button id="tTop" aria-current="false">Topplista</button>
+</nav>
+<div class="toast" id="toast" hidden role="status"></div>
 
 <script>
-{
-const $=id=>document.getElementById(id), cv=$('c'), stage=$('stage');
-let g=cv.getContext('2d');
-const TAU=Math.PI*2, W=400, clamp=(v,a,b)=>v<a?a:v>b?b:v, WORD='TAKBOX';
-const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+(function(){
+  var BEERS = [
+    {name:"Slottets Julöl", brew:"Halmstad Brygghus", c:"#2F5D46"},
+    {name:"Jämtlands Julöl", brew:"Jämtlands Bryggeri", c:"#9A6F28"},
+    {name:"Vreta Kloster Julöl", brew:"Vreta Kloster Bryggeri", c:"#A8322D"},
+    {name:"N'Ice Chouffe", brew:"Brasserie d'Achouffe", c:"#1F2A22"}
+  ];
+  // Facit (styrka, pris, volym, kr/l) – lätt dolt så ingen fuskar i källkoden
+  var F = JSON.parse(atob("W1s1LjksMzEuNCwiMzMgY2wiLCI5NSwxNSJdLFs2LjUsMjYuOSwiMzMgY2wiLCI4MSw1MiJdLFsxMC4yLDU5LjksIjMzIGNsIiwiMTgxLDUyIl0sWzEwLDcyLjEsIjc1IGNsIiwiOTYsMTMiXV0="));
+  var CATS = ["Doft","Smak","Eftersmak","Julkänsla"];
+  var BASE = location.origin + location.pathname;
+  var K_ME="jjj-me", K_SC="jjj-scores", K_RES="jjj-results", K_REV="jjj-reveal";
 
-/* ---------- Banor ---------- */
-const LV=[
- {name:'Barnbacken',letter:'O',tip:'Väj för granar och stenar. Stenar går att hoppa över.',len:8000,v:250,row:165,half:172,amp:14,hit:120,rec:22,n:[1,2],rock:.45,sk:0,snow:'#eef6fb',shade:'#d3e4f0',off:'#c3d8e8',dark:0},
- {name:'Granskogen',letter:'X',tip:'Tätare skog, och stockar tvärs över. Hoppa!',len:10000,v:285,row:142,half:160,amp:26,hit:135,rec:20,n:[1,3],rock:.25,log:900,ramp:1900,sk:0,snow:'#fbeee6',shade:'#ecd5cd',off:'#dcc0bf',dark:0},
- {name:'Sprickan',letter:'B',tip:'Sprickorna går över hela backen. Den enda vägen är genom luften.',len:11500,v:305,row:140,half:158,amp:24,hit:145,rec:19,n:[1,3],rock:.7,crev:1150,ramp:2300,sk:0,snow:'#e6f0fa',shade:'#c4d7ec',off:'#abc4e0',dark:.12},
- {name:'Snöstormen',letter:'K',tip:'Sikten är usel, vinden knuffar dig och isen är hal.',len:12000,v:315,row:145,half:158,amp:26,hit:150,rec:18,n:[1,3],rock:.45,ice:800,log:1700,sk:0,snow:'#dfe7ee',shade:'#c5d1dc',off:'#b2c1cf',dark:.05,storm:1},
- {name:'Sportlovet',letter:'A',tip:'Hela byn är ute och åker. Och Storglufsen har börjat kasta snöboll.',len:14000,v:340,row:155,half:166,amp:20,hit:155,rec:17,n:[1,2],rock:.5,ramp:1800,sk:430,balls:8,snow:'#fff3dc',shade:'#f0d9bb',off:'#dfc1a4',dark:0},
- {name:'Norrskensbranten',letter:'T',tip:'Mörkt, brant och allt på en gång. Lycka till.',len:16500,v:370,row:140,half:156,amp:30,hit:165,rec:17,n:[1,3],rock:.5,crev:2300,log:1700,ramp:2700,ice:1900,sk:1000,balls:9,snow:'#bcd3ea',shade:'#9db9d8',off:'#7f9fc6',dark:.62}
-];
+  function load(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+  function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+  function $(id){return document.getElementById(id)}
+  function el(tag,attrs,kids){var e=document.createElement(tag);if(attrs)for(var a in attrs){if(a==="text")e.textContent=attrs[a];else if(a==="style")e.style.cssText=attrs[a];else e.setAttribute(a,attrs[a])}(kids||[]).forEach(function(k){if(k)e.appendChild(k)});return e}
+  function fmt(n,d){return (Math.round(n*Math.pow(10,d))/Math.pow(10,d)).toFixed(d).replace(".",",")}
+  function num(v){if(v===""||v==null)return null;var n=parseFloat(String(v).replace(",","."));return isNaN(n)?null:n}
+  function toast(t){var x=$("toast");x.textContent=t;x.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){x.hidden=true},3200)}
 
-/* ---------- Sparat läge ---------- */
-let save={open:0,best:[],fails:[]};
-try{Object.assign(save,JSON.parse(localStorage.getItem('glufsjakten')||'{}'))}catch(e){}
-const keep=()=>{try{localStorage.setItem('glufsjakten',JSON.stringify(save))}catch(e){}};
+  var me = load(K_ME,null);
+  var scores = load(K_SC,null) || BEERS.map(function(){return {r:[0,0,0,0],p:"",a:"",n:""}});
 
-/* ---------- Ljud ---------- */
-let ac,master,muted=false,noise,nextT=0,stepN=0,playing=false;
-function audio(){
-  if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.5;master.connect(ac.destination);
-    noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch(e){ac=null;return}}
-  if(ac.state==='suspended')ac.resume().catch(()=>{});
-}
-function tone(f,t,d,type,vol,f2){if(!ac)return;const o=ac.createOscillator(),a=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
-  a.gain.setValueAtTime(vol,t);a.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(a).connect(master);o.start(t);o.stop(t+d)}
-function hiss(t,d,vol,freq,type='bandpass'){if(!ac)return;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),a=ac.createGain();s.buffer=noise;f.type=type;f.frequency.value=freq;
-  a.gain.setValueAtTime(vol,t);a.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f).connect(a).connect(master);s.start(t,Math.random()*.4,d)}
-const sfx={
-  jump(){const t=ac?.currentTime;tone(260,t,.2,'triangle',.3,620)},
-  candy(){const t=ac?.currentTime;tone(880,t,.09,'square',.08);tone(1320,t+.07,.14,'square',.08)},
-  turbo(){const t=ac?.currentTime;tone(180,t,.7,'sawtooth',.14,900);hiss(t,.7,.25,1800)},
-  crash(){const t=ac?.currentTime;hiss(t,.4,.7,500,'lowpass');tone(150,t,.3,'square',.16,50)},
-  roar(){const t=ac?.currentTime;tone(120,t,.8,'sawtooth',.3,45);tone(97,t,.9,'square',.16,38);hiss(t,.7,.25,400)},
-  win(){const t=ac?.currentTime;[523,659,784,1047,1319].forEach((f,i)=>tone(f,t+i*.1,.3,'triangle',.28))},
-  bad(){const t=ac?.currentTime;tone(220,t,.2,'square',.12);tone(165,t+.16,.3,'square',.12)},
-  tick(){const t=ac?.currentTime;tone(700,t,.06,'triangle',.2)}
-};
-const BASS=[45,45,52,45,41,41,48,41,43,43,50,43,40,40,47,44], MEL=[69,0,72,76,0,74,72,0,69,0,65,69,0,72,69,0,67,0,71,74,0,72,71,0,68,0,71,76,0,74,71,0];
-const mf=n=>440*2**((n-69)/12);
-function music(){
-  if(!ac||!playing)return;
-  const st=60/(128+cur*7)/2;
-  if(nextT<ac.currentTime)nextT=ac.currentTime+.05;
-  while(nextT<ac.currentTime+.2){const i=stepN++;
-    if(i%2===0)tone(mf(BASS[(i>>1)%16]),nextT,st*1.6,'triangle',.22);
-    const m=MEL[i%32];if(m&&(i>>5)%4!==3)tone(mf(m),nextT,st*1.3,'square',.045);
-    hiss(nextT,.05,i%2?.05:.11,7500,'highpass');
-    if(i%4===0)tone(110,nextT,.12,'sine',.4,40);
-    nextT+=st}
-}
-
-/* ---------- Ritning: hjälpare ---------- */
-const P=(f,d)=>{g.fillStyle=f;g.fill(new Path2D(d))};
-const L=(s,w,d)=>{g.strokeStyle=s;g.lineWidth=w;g.lineCap=g.lineJoin='round';g.stroke(new Path2D(d))};
-const E=(f,x,y,a,b=a,r=0)=>{g.fillStyle=f;g.beginPath();g.ellipse(x,y,a,b,r,0,TAU);g.fill()};
-function fur(f,x,y,rx,ry,n,amp,ph=0){g.fillStyle=f;g.beginPath();for(let i=0;i<n;i++){const a=i/n*TAU+ph,b=(i+.5)/n*TAU+ph,k=1+amp;
-  const X=x+Math.cos(a)*rx,Y=y+Math.sin(a)*ry;i?0:g.moveTo(X,Y);const c=(i+1)/n*TAU+ph;
-  g.lineTo(x+Math.cos(b+.12)*rx*k,y+Math.sin(b+.12)*ry*k+3);g.lineTo(x+Math.cos(c)*rx,y+Math.sin(c)*ry)}g.fill()}
-
-function drawLeon(o){ // origo mitt på brädan
-  const {lean=0,air=0,t=0}=o, w=Math.sin(t*13)*3;
-  g.save();g.rotate(lean*.22);
-  L('#a81f2c',6,`M4,-49 Q14,-62 ${22-lean*10},${-60+w} T${36-lean*18},${-70-w}`);
-  g.save();g.rotate(-.1+lean*.45);
-  P('#7d1622','M-36,2 Q-36,-4 -27,-4 L27,-4 Q36,-4 36,2 Q36,8 27,7 L-27,7 Q-36,8 -36,2Z');
-  P('#e23744','M-36,0 Q-36,-6 -27,-6 L27,-6 Q36,-6 36,0 Q36,5 27,5 L-27,5 Q-36,5 -36,0Z');
-  P('#ffc94d','M-30,-6 L-24,-6 L-28,5 L-33,4Z M30,-6 L24,-6 L28,5 L33,4Z');
-  g.restore();
-  P('#20242e','M-20,-7 h13 v8 h-15 q0,-6 2,-8Z M20,-7 h-13 v8 h15 q0,-6 -2,-8Z');
-  P('#43577d','M-19,-5 L-21,-17 Q-14,-30 0,-30 Q14,-30 21,-17 L19,-5 L6,-5 L4,-15 L-4,-15 L-6,-5Z');
-  P('#36476a','M4,-15 L6,-5 L10,-5 L8,-17Z');
-  const u=air?-16:0;
-  L('#0f1014',10.5,`M-12,-43 Q-25,-40 -31,${-34+u-lean*7} M12,-43 Q25,-40 31,${-34+u+lean*7}`);
-  L('#1c1d24',8.5,`M-12,-43 Q-25,-40 -31,${-34+u-lean*7} M12,-43 Q25,-40 31,${-34+u+lean*7}`);
-  E('#e23744',-33,-34+u-lean*7,5.6);E('#e23744',33,-34+u+lean*7,5.6);
-  P('#1c1d24','M-14,-25 L-15.500,-42 Q-13,-52 0,-52 Q13,-52 15.500,-42 L14,-25 Q0,-21 -14,-25Z');
-  P('#2c2e38','M-8,-33 L8,-33 L10.500,-25.500 Q0,-23.500 -10.500,-25.500Z');
-  P('#ffd9dd','M0,-44 l1.500,3.200 3.500,.4 -2.600,2.400 .7,3.500 -3.100,-1.800 -3.100,1.800 .7,-3.500 -2.600,-2.400 3.500,-.4Z');
-  g.save();g.translate(0,-64);g.rotate(-lean*.14);
-  P('#3d271c','M-17,-3 Q-19,-21 0,-21.500 Q20,-21 18,-2 Q18,10 12,14 L-12,14 Q-17,9 -17,-3Z');
-  E('#e9b592',-13.300,2,3,4);E('#e9b592',13.300,2,3,4);
-  P('#e0a884','M-5,11 h10 v7 h-10Z');
-  P('#f5cba9','M-12.700,-5 Q-13,8 -6,13.500 Q0,17 6,13.500 Q13,8 12.700,-5 Q12,-15 0,-15 Q-12,-15 -12.700,-5Z');
-  g.globalAlpha=.4;E('#f08d80',-8,6.500,2.700,1.800);E('#f08d80',8,6.500,2.700,1.800);g.globalAlpha=1;
-  E('#26323a',-5.200,.8,1.700,2.100);E('#26323a',5.200,.8,1.700,2.100);E('#fff',-4.600,0,.6);E('#fff',5.800,0,.6);
-  L('#3d271c',1.700,'M-8.600,-4.600 Q-5.500,-6.500 -2.300,-4.900 M2.300,-4.900 Q5.500,-6.500 8.600,-4.600');
-  const gl='M-10,-2.600 h8.200 v3.600 q0,3.600 -4.100,3.600 q-4.100,0 -4.100,-3.600Z M10,-2.600 h-8.200 v3.600 q0,3.600 4.100,3.600 q4.100,0 4.100,-3.600Z M-1.800,-1 q1.800,-1.200 3.600,0 M-10,-1.500 l-3,.6 M10,-1.500 l3,.6';
-  g.globalAlpha=.28;P('#fff',gl.split(' M-1.8')[0]);g.globalAlpha=1;L('#93877c',1.900,gl);L('#f7f1ea',1.050,gl);
-  L('#d99a78',1,'M0,3.500 q1.600,1.800 -.6,2');
-  if(o.sad){E('#7c2f33',0,10,2.600,3)}else{P('#8f3038','M-5.800,7.800 Q0,9.200 5.800,7.800 Q3.500,13 0,13 Q-3.500,13 -5.800,7.800Z');P('#fff','M-5,8.200 Q0,9.400 5,8.200 Q3.600,10.800 0,10.900 Q-3.600,10.800 -5,8.200Z')}
-  P('#553626','M-4,-16 Q-9,-13 -11.500,-6 Q-13,1 -15.500,6 Q-20,-4 -17,-13 Q-12,-23 -1,-21.500 Q1,-24.500 5,-22.500 Q17,-21 18.500,-8 Q19,1 15.500,7 Q14.500,-3 9,-7 Q1,-9.500 -4,-16Z');
-  L('#7b5238',1.300,'M-3,-18 Q6,-12 13,-7 M1,-19.500 Q11,-17 15.500,-8 M-6,-18 Q-12,-14 -14.500,-6');
-  g.restore();
-  P('#e23744','M-9.500,-50 Q0,-45 9.500,-50 L10,-45.500 Q0,-40 -10,-45.500Z');P('#a81f2c','M-9.900,-46.500 Q0,-41 9.900,-46.500 L10,-45.500 Q0,-40 -10,-45.500Z');
-  g.restore();
-}
-
-function drawTroll(t,mood=0){ // origo mellan fötterna, ca 150 bred
-  const s=Math.sin(t*9),c=Math.cos(t*9),b=Math.abs(s)*7;
-  E('#0002',0,2,62,11);
-  E('#4a3f86',-24,-8+Math.max(0,s)*-10,21,13);E('#4a3f86',24,-8+Math.max(0,-s)*-10,21,13);
-  for(const k of[-1,1])for(let i=0;i<3;i++)E('#e79a94',k*24-12+i*12,-2+Math.max(0,s*-k)*-10,5,4);
-  g.save();g.translate(0,-b);
-  L('#4a3f86',9,`M40,-30 Q74,-26 78,${-52+c*8}`);fur('#a596e2',79,-58+c*8,9,10,8,.4);
-  const la=mood?-118:-36+s*20, ra=mood?-118:-36-s*20;
-  for(const [k,y] of[[-1,la],[1,ra]]){L('#4a3f86',27,`M${k*42},-74 Q${k*72},-66 ${k*70},${y}`);L('#6d5cb0',21,`M${k*42},-76 Q${k*71},-68 ${k*69},${y-2}`);
-    E('#e79a94',k*70,y+5,14,12);for(let i=-1;i<2;i++)P('#fff6df',`M${k*70+i*9-3},${y+13} l3,9 l3,-9Z`)}
-  fur('#5d4d9f',0,-52,55,46,24,.13);fur('#8776cc',0,-44,34,31,18,.12);
-  if(!mood){g.save();g.translate(70,ra+4);g.rotate(.2);P('#d92f3c','M-13,-22 h26 v24 h-26Z');P('#ffc94d','M-3,-22 h6 v24 h-6Z M-13,-13 h26 v5 h-26Z');L('#ffc94d',3,'M0,-22 q-11,-11 -9,-1 q4,3 9,1 q11,-11 9,-1 q-4,3 -9,1');g.restore()}
-  g.translate(0,-96+c*1.500);g.rotate(s*.04);
-  P('#eadbb8','M-28,-22 Q-50,-30 -46,-56 Q-36,-38 -17,-30Z');P('#c9b68e','M-28,-22 Q-50,-30 -46,-56 Q-44,-36 -22,-27Z');
-  P('#eadbb8','M28,-22 Q41,-27 42,-40 L36,-37 L33,-43 Q27,-33 17,-30Z');
-  P('#5d4d9f','M-40,-6 Q-68,-14 -74,4 Q-58,14 -38,6Z M40,-6 Q68,-14 74,4 Q58,14 38,6Z');P('#e79a94','M-42,-2 Q-60,-8 -66,3 Q-54,8 -42,4Z M42,-2 Q60,-8 66,3 Q54,8 42,4Z');
-  L('#ffc94d',2.500,'M-63,5 a4,4 0 1 0 5,2');
-  fur('#6d5cb0',0,0,45,35,22,.13,.1);
-  fur('#a596e2',0,22,30,15,14,.28);
-  P('#2b1436','M-29,12 Q0,4 29,12 Q27,33 0,34 Q-27,33 -29,12Z');P('#d9626c','M-15,29 Q0,19 15,29 Q8,34 0,34 Q-8,34 -15,29Z');
-  P('#fff6df','M-23,24 L-19,3 L-12,27Z M23,24 L20,7 L13,27Z M-7,9 h6 v6 h-6Z M3,9 h5 v4 h-5Z');
-  E('#ffe58a',-16,-10,10.500,9.500);E('#ffe58a',16,-10,10.500,9.500);E('#2b1436',-14+c,-8,3.700,5);E('#2b1436',14+c,-8,3.700,5);
-  P('#3d3373','M-31,-21 L-5,-12 L-6,-20 L-29,-29Z M31,-21 L5,-12 L6,-20 L29,-29Z');
-  E('#d57b77',0,3,13,10);E('#f2aea6',-4,-1,4.500,3);
-  L('#1c3a2e',2,'M-44,-42 Q-20,-20 0,-33 Q18,-22 36,-37');
-  [['#ffd34d',-34,-32],['#ff5e6c',-19,-28],['#5fe0c0',-3,-32],['#ffd34d',13,-28],['#ff5e6c',27,-31]].forEach(([k,x,y],i)=>{g.globalAlpha=Math.sin(t*6+i*2)>-.3?1:.45;E(k,x,y+3,3.600,5)});g.globalAlpha=1;
-  g.restore();
-}
-
-/* Sprites ritas en gång och återanvänds */
-let S=1,H=800,DPR=1; const cache={};
-function sprite(key,w,h,ax,ay,fn){ // ax,ay = ankarpunkt
-  let s=cache[key];
-  if(!s){const c=document.createElement('canvas');c.width=Math.ceil(w*S*DPR);c.height=Math.ceil(h*S*DPR);const old=g;g=c.getContext('2d');g.scale(S*DPR,S*DPR);g.translate(ax,ay);fn();g=old;s=cache[key]=c}
-  return (x,y)=>g.drawImage(s,x-ax,y-ay,w,h);
-}
-const PAL=[['#1f5a4c','#2d7560'],['#28604a','#3a8062'],['#1b4c50','#2a6b6c']];
-const tree=(k,x,y)=>sprite('t'+k,92,122,46,112,()=>{const [a,b]=PAL[k%3],m=k>2?.86:1;g.scale(m,m);
-  E('#0b1e3b22',6,2,32,8);P('#5b3a28','M-5,-16 h10 v18 h-10Z');
-  P(a,'M0,-70 L38,-13 Q20,-6 0,-10 Q-20,-6 -38,-13Z M0,-92 L30,-42 Q15,-36 0,-40 Q-15,-36 -30,-42Z M0,-110 L20,-70 Q10,-65 0,-68 Q-10,-65 -20,-70Z');
-  P(b,'M0,-70 L-38,-13 Q-22,-7 -10,-9 Q-6,-30 0,-40Z M0,-92 L-30,-42 Q-18,-37 -9,-38 Q-5,-55 0,-66Z M0,-110 L-20,-70 Q-12,-66 -6,-67Z');
-  P('#fff','M0,-112 L11,-88 Q6,-91 3,-86 Q-1,-91 -5,-86 Q-8,-90 -11,-88Z M-30,-42 L-19,-60 Q-15,-52 -11,-55 Q-9,-46 -17,-45 Q-22,-38 -30,-42Z M30,-42 L17,-63 Q12,-56 16,-52 Q17,-43 24,-45Z M-38,-13 L-26,-31 Q-20,-23 -16,-26 Q-12,-17 -21,-16 Q-28,-9 -38,-13Z M38,-13 L25,-32 Q18,-27 22,-21 Q22,-13 31,-15Z');
-  if(k===1||k===4){L('#ffe9a8',1.200,'M-13,-72 Q0,-62 14,-72 M-22,-46 Q0,-32 22,-46 M-28,-20 Q0,-6 29,-20');[['#ffc94d',-8,-67],['#ff5e6c',6,-66],['#ffc94d',-13,-39],['#5fe0c0',2,-36],['#ff5e6c',15,-40],['#5fe0c0',-17,-14],['#ffc94d',1,-11],['#ff5e6c',18,-14]].forEach(q=>E(q[0],q[1],q[2],2.900))}
-})(x,y);
-const rock=(k,x,y)=>sprite('r'+k,64,48,32,38,()=>{E('#0b1e3b22',4,3,27,6);if(k)g.scale(-1,.92);P('#5f6b80','M-25,3 L-23,-13 L-9,-27 L9,-25 L24,-9 L25,3 Q0,8 -25,3Z');P('#7e8ba1','M-25,3 L-23,-13 L-9,-27 L-3,-8 L-9,5Z');P('#fff','M-23,-13 L-9,-28 L9,-26 L20,-13 Q14,-18 9,-13 Q4,-19 -1,-14 Q-6,-19 -10,-12 Q-16,-16 -23,-13Z')})(x,y);
-const logS=(x,y)=>sprite('log',150,44,75,30,()=>{E('#0b1e3b22',2,6,68,7);P('#6f4630','M-62,-14 h122 v18 h-122 q-6,-9 0,-18Z');P('#875a3e','M-62,-14 h122 v6 h-124Z');E('#e2b98a',60,-5,6,9);L('#a9764c',1.200,'M60,-9 q3,4 0,8 q-3,-4 0,-8');P('#fff','M-64,-13 Q-60,-22 -46,-18 Q-34,-25 -20,-18 Q-4,-23 8,-17 Q24,-23 36,-18 Q50,-22 60,-14 Q46,-8 36,-12 Q22,-7 8,-12 Q-8,-7 -22,-12 Q-40,-7 -64,-13Z');L('#5b3a28',5,'M-34,-14 l-7,-12')})(x,y);
-const ramp=(x,y)=>sprite('ramp',110,76,55,30,()=>{P('#9fc0da','M-42,18 L-46,34 Q0,42 46,34 L42,18Z');P('#fff','M-36,-26 L36,-26 L42,20 Q0,27 -42,20Z');L('#d92f3c',6,'M-17,-12 L0,-3 L17,-12 M-19,3 L0,13 L19,3')})(x,y);
-const candy=(x,y,t)=>{g.save();g.translate(x,y-12+Math.sin(t*4+x)*3);E('#0b1e3b22',0,16,9,3);g.rotate(.25);const d='M-3,12 V-6 a6.500,6.500 0 0 1 13,0 v2';L('#fff',7.500,d);g.setLineDash([4,6]);g.lineCap='butt';g.strokeStyle='#e23744';g.lineWidth=7.500;g.stroke(new Path2D(d));g.setLineDash([]);g.restore()};
-const COL=[['#f08a24','#24508f'],['#1f9e8f','#5a2f55'],['#e94f8a','#31415f'],['#f2c12e','#8f2b34']];
-function skier(e,t){const [a,b]=COL[e.k%4],l=Math.cos(e.ph)*.5;g.save();g.translate(e.x,e.y);E('#0b1e3b22',3,3,20,5);g.rotate(l*.3);
-  L('#2a3040',4,'M-9,8 L-7,-14 M9,8 L7,-14');P(b,'M-11,0 L-11,-18 Q0,-26 11,-18 L11,0 L3,0 L0,-10 L-3,0Z');
-  L(a,8,'M-9,-32 L-19,-22 M9,-32 L19,-22');L('#8d99ad',1.600,'M-20,-22 L-26,6 M20,-22 L26,6');P(a,'M-12,-17 Q-14,-40 0,-41 Q14,-40 12,-17 Q0,-13 -12,-17Z');P('#fff8','M-12,-28 h24 v4 h-24Z');
-  E('#f0c3a0',0,-47,9);P(b,'M-11,-47 Q-11,-60 0,-60 Q11,-60 11,-47Z');P('#26323a','M-9,-50 h18 v6 q-9,3 -18,0Z');P('#8fd3ff','M-7,-49 h7 l-3,4 h-4Z');g.restore()}
-
-/* ---------- Världen ---------- */
-let state='menu',cur=0,lv=LV[0],ob=[],path=[],trail=[],parts=[],flakes=[],p,gap,camY=0,T=0,run=0,balls=[],ballT=0,shake=0,msgT=0,endT=0,light=0,wind=0;
-const rnd=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-const cen=y=>200+Math.sin(y/520)*lv.amp*.7+Math.sin(y/1130+1)*lv.amp*.5;
-const eL=y=>Math.max(14,cen(y)-lv.half),eR=y=>Math.min(386,cen(y)+lv.half);
-const PY=()=>H*.36;
-function build(i){
-  cur=i;lv=LV[i];const r=rnd(77+i*131);ob=[];path=[];trail=[];parts=[];balls=[];
-  let s=200,next={log:lv.log,crev:lv.crev,ramp:lv.ramp,ice:lv.ice,sk:lv.sk,candy:520},y=560;
-  const due=k=>next[k]&&y>next[k]+(k==='candy'?0:500);
-  while(y<lv.len-420){
-    const dy=lv.row*(.88+r()*.3),mx=dy/lv.v*165,l=eL(y)+30,R=eR(y)-30;
-    s=clamp(s+(r()*2-1)*mx+(200-s)*.06,l,R);path.push([y,s]);
-    let full=0;
-    if(due('crev')){ob.push({t:'crev',y,h:84});next.crev+=lv.crev*(.85+r()*.3);full=1}
-    else if(due('ramp')){ob.push({t:'ramp',x:s,y});const w=y+190;for(let x=eL(w)+22;x<eR(w)-10;x+=44)ob.push({t:'tree',x:x+r()*6,y:w+r()*14,k:r()*6|0});next.ramp+=lv.ramp*(.85+r()*.3);full=2}
-    else if(due('log')){ob.push({t:'log',x:clamp(s,l+30,R-30),y});next.log+=lv.log*(.8+r()*.4);full=1}
-    if(full){for(let q=1;q<=(full>1?3:2);q++)path.push([y+q*110,s]);y+=full>1?430:310;continue}
-    if(due('ice')){ob.push({t:'ice',x:s+(r()*60-30),y:y+20,rx:52+r()*22,ry:44});next.ice+=lv.ice*(.8+r()*.4)}
-    if(due('sk')){ob.push({t:'sk',x:l+20+r()*(R-l-40),bx:0,y:y+300,k:r()*4|0,ph:r()*6,on:0});next.sk+=lv.sk*(.75+r()*.5)}
-    if(due('candy')){ob.push({t:'candy',x:clamp(s+(r()*50-25),l,R),y:y-dy*.4});next.candy+=430+r()*260}
-    const n=lv.n[0]+Math.floor(r()*(lv.n[1]-lv.n[0]+1)),used=[];
-    for(let q=0;q<n;q++)for(let k=0;k<8;k++){const x=l-14+r()*(R-l+28);if(Math.abs(x-s)>50&&used.every(u=>Math.abs(u-x)>46)){used.push(x);ob.push(r()<lv.rock?{t:'rock',x,y:y+r()*24-12,k:r()*2|0}:{t:'tree',x,y:y+r()*24-12,k:r()*6|0});break}}
-    y+=dy;
+  // ---- ta emot resultat via länk ----
+  function b64e(s){return btoa(unescape(encodeURIComponent(s))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+  function b64d(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return decodeURIComponent(escape(atob(s)))}
+  var view = "score";
+  var m = location.hash.match(/r=([A-Za-z0-9_-]+)/);
+  if(m){
+    try{
+      var d = JSON.parse(b64d(m[1]));
+      if(d && typeof d.n==="string" && Array.isArray(d.s) && d.s.length===4){
+        var res = load(K_RES,{});
+        res[d.n.slice(0,30)] = d.s.map(function(b){return [0,1,2,3,4,5].map(function(i){var v=Number(b[i]);return isFinite(v)?v:0})});
+        save(K_RES,res);
+        setTimeout(function(){toast(d.n.slice(0,30)+" är tillagd i topplistan")},300);
+        view="top";
+      }
+    }catch(e){}
+    history.replaceState(null,"",BASE);
   }
-  for(const o of ob)if(o.t==='sk')o.bx=o.x;
-  ob.sort((a,b)=>a.y-b.y);
-  p={x:200,tx:200,y:0,z:0,vz:0,vx:0,v:lv.v*.4,crash:0,inv:0,turbo:0,candy:0,spin:0,ice:0,edge:0};
-  gap=330;run=0;ballT=6;endT=0;shake=0;
-}
-const easy=()=>Math.max(.55,1-.08*(save.fails[cur]||0));
-function jump(v=335){if(state!=='play'||p.crash>0||p.z>4)return;p.vz=v;p.z=5;p.spin=0;p.big=v>400;sfx.jump()}
-function crash(){if(p.inv>0||p.crash>0)return;p.crash=.8;p.v=0;p.vx=0;p.tx=p.x;p.z=0;p.vz=0;p.owe=lv.hit*easy();shake=.35;sfx.crash();navigator.vibrate?.(90);
-  for(let i=0;i<18;i++)puff(p.x,p.y-8,(Math.random()-.5)*260,-Math.random()*200,6)}
-const puff=(x,y,vx,vy,r)=>{if(parts.length<130)parts.push({x,y,vx,vy,r:r*(.5+Math.random()*.7),a:.5+Math.random()*.3})};
-function say(s,d=1.1){$('msg').textContent=s;$('msg').className='on';msgT=d}
+  if(location.hash==="#topplista"){view="top"}
 
-function update(dt){
-  T+=dt;run+=dt;
-  if(p.crash>0){p.crash-=dt;const q=Math.min(p.owe,lv.hit*dt/.8);p.owe-=q;gap-=q;if(p.crash<=0){p.inv=1.4;p.v=lv.v*.45}}
-  else{
-    const top=lv.v*(p.turbo>0?1.55:1)*(p.edge?.7:1);
-    p.v+=clamp(top-p.v,-700*dt,(p.turbo>0?900:330)*dt);
-    if(key)p.tx=clamp(p.x+key*70,0,W);
-    const want=clamp((p.tx-p.x)*9,-340,340),grip=p.z>0?5:p.ice>0?1.7:16;
-    p.vx+=(want-p.vx)*Math.min(1,grip*dt);
-    wind=lv.storm?Math.sin(run*.7)*Math.max(0,Math.sin(run*.31+.6))*62:0;
-    p.x+=(p.vx+wind)*dt;p.y+=p.v*dt;
-    const a=eL(p.y)+10,b=eR(p.y)-10;p.edge=p.x<=a+1||p.x>=b-1;p.x=clamp(p.x,a,b);
-    if(p.edge){gap-=26*dt;puff(p.x,p.y,(200-p.x)*.5,-60,4)}
-    else gap=Math.min(380,gap+(p.turbo>0?95:lv.rec)*dt);
-    if(p.z<=0&&Math.abs(p.vx)>90&&Math.random()<.6)puff(p.x-Math.sign(p.vx)*-16,p.y+2,p.vx*.5,-40-Math.random()*50,4);
+  function payload(){
+    return {n:me, s:scores.map(function(b){return [b.r[0],b.r[1],b.r[2],b.r[3],num(b.p)||0,num(b.a)||0]})};
   }
-  if(p.z>0||p.vz>0){p.vz-=1000*dt;p.z+=p.vz*dt;if(p.z<=0){p.z=0;p.vz=0;for(let i=0;i<7;i++)puff(p.x,p.y,(Math.random()-.5)*170,-50,5)}}
-  p.inv-=dt;p.turbo-=dt;p.ice-=dt;
-  if(p.crash<=0)trail.push([p.x,p.y,p.z>0]);if(trail.length>150)trail.shift();
-  for(const o of ob){
-    if(o.y<p.y-400)continue;if(o.y>p.y+1100)continue;
-    if(o.t==='sk'){if(!o.on){if(o.y-p.y<640)o.on=1;else continue}
-      o.y+=lv.v*.42*dt;o.ph+=dt*1.700;o.x=clamp(o.bx+Math.sin(o.ph)*42,eL(o.y)+20,eR(o.y)-20)}
-    const dx=Math.abs(o.x-p.x),dy=p.y-o.y;
-    if(o.t==='tree'){if(dx<19&&Math.abs(dy)<11&&p.z<62&&p.turbo<=0)crash()}
-    else if(o.t==='rock'){if(dx<29&&dy>-15&&dy<10&&p.z<15&&p.turbo<=0)crash()}
-    else if(o.t==='log'){if(dx<72&&dy>-12&&dy<8&&p.z<11&&p.turbo<=0)crash()}
-    else if(o.t==='sk'){if(dx<25&&Math.abs(dy)<17&&p.z<38&&p.turbo<=0)crash()}
-    else if(o.t==='crev'){if(dy>8&&dy<o.h-14&&p.z<=0&&p.crash<=0){p.y=o.y+o.h+12;p.inv=0;crash();say('Plask!')}}
-    else if(o.t==='ramp'){if(!o.hit&&dx<43&&Math.abs(dy)<20&&p.z<8&&p.crash<=0){o.hit=1;p.z=0;jump(540);say('Luft!',.7);gap=Math.min(380,gap+18)}}
-    else if(o.t==='ice'){if(p.z<=0&&(dx/o.rx)**2+(dy/o.ry)**2<1)p.ice=.25}
-    else if(o.t==='candy'&&!o.hit&&dx<30&&Math.abs(dy)<26&&p.crash<=0){o.hit=1;p.candy++;sfx.candy();if(p.candy>=5){p.candy=0;p.turbo=2.300;say('Turbo!');sfx.turbo()}}
+  function resultUrl(){return BASE+"#r="+b64e(JSON.stringify(payload()))}
+  function qrSvg(text){
+    if(typeof qrcode!=="function")return null;
+    var q=qrcode(0,"M");q.addData(text);q.make();
+    var wrap=document.createElement("div");wrap.innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true});
+    var svg=wrap.firstChild;svg.setAttribute("role","img");svg.setAttribute("aria-label","QR-kod");return svg;
   }
-  if(lv.balls&&p.y<lv.len-900){ballT-=dt;if(ballT<=0){ballT=lv.balls*(.7+Math.random()*.5);balls.push({x:p.x,w:1,y:0,rot:0});sfx.roar()}}
-  for(const b of balls){if(b.w>0){b.w-=dt;if(b.w>.45)b.x+=(p.x-b.x)*Math.min(1,6*dt);b.y=p.y-PY()-40}
-    else{b.y+=(lv.v+330)*dt;b.rot+=dt*9;if(!b.hit&&Math.abs(b.x-p.x)<33&&Math.abs(b.y-p.y)<22&&p.z<24&&p.turbo<=0){b.hit=1;crash()}}}
-  balls=balls.filter(b=>b.y<p.y+H&&!b.hit);
-  if(gap<46){state='lost';endT=0;sfx.roar();playing=false;navigator.vibrate?.([80,50,160])}
-  else if(p.y>lv.len){state='goal';endT=0;p.z=Math.max(p.z,0);sfx.win();playing=false}
-}
-function fx(dt){
-  for(const q of parts){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=260*dt;q.a-=dt*1.300}parts=parts.filter(q=>q.a>0);
-  shake=Math.max(0,shake-dt);if(msgT>0&&(msgT-=dt)<=0)$('msg').className='';
-}
 
-/* ---------- Rita spelet ---------- */
-function snowfall(n,dt,vx,vy){while(flakes.length<n)flakes.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.200});
-  g.fillStyle='#fff';g.globalAlpha=.85;g.beginPath();for(let i=0;i<n;i++){const f=flakes[i];if(!calm){f.x+=(vx+Math.sin(T+i)*14)*f.r*.5*dt;f.y+=vy*f.r*.5*dt}
-    f.x=(f.x+W)%W;f.y=(f.y+H)%H;g.moveTo(f.x+f.r,f.y);g.arc(f.x,f.y,f.r,0,TAU)}g.fill();g.globalAlpha=1}
-function render(dt){
-  const py=PY();camY=p.y-py;
-  g.setTransform(S*DPR,0,0,S*DPR,0,0);
-  g.fillStyle=lv.off;g.fillRect(0,0,W,H);
-  g.save();if(shake>0&&!calm)g.translate((Math.random()-.5)*shake*22,(Math.random()-.5)*shake*22);
-  g.translate(0,-camY);
-  const y0=camY-30,y1=camY+H+130;
-  g.fillStyle=lv.snow;g.beginPath();for(let y=y0;y<=y1;y+=24)g.lineTo(eL(y)-6,y);for(let y=y1;y>=y0;y-=24)g.lineTo(eR(y)+6,y);g.fill();
-  g.strokeStyle=lv.shade;g.lineWidth=5;g.lineCap='round';g.beginPath();
-  for(let i=Math.floor(y0/58);i<y1/58;i++){const h=Math.abs(Math.sin(i*127.1)*43758.5)%1,x=eL(i*58)+20+h*(lv.half*2-90),w=22+h*34;g.moveTo(x,i*58);g.quadraticCurveTo(x+w/2,i*58+11,x+w,i*58)}g.stroke();
-  // spår
-  g.strokeStyle=lv.shade;g.lineWidth=9;g.beginPath();let up=1;for(const q of trail){if(q[2]){up=1;continue}up?g.moveTo(q[0],q[1]):g.lineTo(q[0],q[1]);up=0}g.stroke();
-  // markföremål
-  const vis=ob.filter(o=>o.y>camY-160&&o.y<camY+H+130);
-  for(const o of vis){
-    if(o.t==='ice'){E('#9fd6ee',o.x,o.y,o.rx,o.ry);E('#c4e9f7',o.x-4,o.y-4,o.rx*.82,o.ry*.78);L('#fff',3,`M${o.x-24},${o.y+8} l18,-18 M${o.x-6},${o.y+14} l26,-26`)}
-    if(o.t==='crev'){let d='',e='';for(let x=-10,i=0;x<=420;x+=22,i++){const j=i%2*13;d+=(i?'L':'M')+x+','+(o.y+j)+' ';e='L'+x+','+(o.y+o.h-12+j)+' '+e}
-      P('#5f8fc0',d+e+'Z');g.save();g.translate(0,15);P('#1f3f70',d+e+'Z');g.restore();g.fillStyle=lv.snow;g.beginPath();for(let x=-10,i=0;x<=420;x+=22,i++)g.lineTo(x,o.y+o.h-12+i%2*13);g.lineTo(420,o.y+o.h+18);g.lineTo(-10,o.y+o.h+18);g.fill()}
-    if(o.t==='ramp')ramp(o.x,o.y);
+  // ---- betyg ----
+  var savedTimers=[];
+  function buildBeers(){
+    var box=$("beers");box.textContent="";
+    BEERS.forEach(function(b,i){
+      var s=scores[i];
+      var tot=el("b",{text:String(s.r.reduce(function(a,c){return a+c},0))});
+      var saved=el("div",{class:"saved"});
+      function mark(){tot.textContent=String(s.r.reduce(function(a,c){return a+c},0));save(K_SC,scores);saved.textContent="Sparat ✓";clearTimeout(savedTimers[i]);savedTimers[i]=setTimeout(function(){saved.textContent=""},1500)}
+      var rows=CATS.map(function(cat,ci){
+        var dots=el("div",{class:"dots",role:"group","aria-label":cat+" för "+b.name,style:"color:"+b.c});
+        for(var v=1;v<=5;v++){(function(v){
+          var d=el("button",{class:"dot",type:"button","aria-label":cat+" "+v+" av 5","aria-pressed":String(s.r[ci]>=v)},[el("i",{text:String(v)})]);
+          d.addEventListener("click",function(){s.r[ci]=(s.r[ci]===v?v-1:v);[].forEach.call(dots.children,function(x,xi){x.setAttribute("aria-pressed",String(s.r[ci]>=xi+1))});mark()});
+          dots.appendChild(d);
+        })(v)}
+        return el("div",{class:"row"},[el("span",{text:cat}),dots]);
+      });
+      function inp(id,label,key,mode,ph){
+        var f=el("input",{id:id,type:"text",inputmode:mode,placeholder:ph,maxlength:"8"});f.value=s[key];
+        f.addEventListener("input",function(){s[key]=f.value;mark()});
+        return el("div",{class:"field"},[el("label",{for:id,text:label}),f]);
+      }
+      var notes=el("textarea",{id:"n"+i,placeholder:"Smakar som pepparkaka och ...",maxlength:"300"});notes.value=s.n;
+      notes.addEventListener("input",function(){s.n=notes.value;mark()});
+      var card=el("article",{class:"card"},[
+        el("div",{class:"beerhead"},[el("div",{class:"num",style:"color:"+b.c,text:String(i+1)}),el("div",{},[el("div",{class:"beername",text:b.name}),el("div",{class:"muted small",text:b.brew})])]),
+      ].concat(rows).concat([
+        el("div",{class:"total"},[el("span",{text:"Totalt av 20"}),tot]),
+        el("div",{class:"guess"},[inp("p"+i,"Prisgissning (kr)","p","decimal","kr"),inp("a"+i,"Styrkegissning (%)","a","decimal","%")]),
+        el("div",{class:"field",style:"margin-top:12px"},[el("label",{for:"n"+i,text:"Anteckningar"}),notes]),
+        saved
+      ]));
+      box.appendChild(card);
+    });
   }
-  // mål
-  if(lv.len<camY+H+160){g.fillStyle='#d92f3c';for(let x=0;x<W;x+=25)for(let k=0;k<2;k++)if((x/25+k)%2){g.fillRect(x,lv.len+k*13,25,13)}}
-  // allt med höjd, sorterat
-  const dr=[];
-  for(const o of vis)if(!'ice crev ramp'.includes(o.t)&&!o.hit)dr.push([o.y,o]);
-  for(let i=Math.floor(y0/46);i<y1/46;i++){const y=i*46,h=Math.abs(Math.sin(i*91.7)*9157.3)%1;dr.push([y,{t:'tree',x:eL(y)-24-h*16,y,k:h*6|0}],[y+20,{t:'tree',x:eR(y+20)+24+h*16,y:y+20,k:(h*37|0)%6}]);if(i%6===0)dr.push([y,{t:'pole',x:eL(y)+2,y}],[y+138,{t:'pole',x:eR(y+138)-2,y:y+138}])}
-  for(const b of balls)if(b.w<=0)dr.push([b.y,{t:'ball',...b}]);
-  dr.push([p.y,{t:'me'}],[p.y-gap,{t:'troll'}]);
-  if(lv.len<camY+H+160)dr.push([lv.len+1,{t:'goal'}]);
-  dr.sort((a,b)=>a[0]-b[0]);
-  for(const [,o] of dr)switch(o.t){
-    case'tree':tree(o.k,o.x,o.y);break;case'rock':rock(o.k,o.x,o.y);break;case'log':logS(o.x,o.y);break;
-    case'candy':candy(o.x,o.y,T);break;case'sk':skier(o,T);break;
-    case'pole':L('#d92f3c',4,`M${o.x},${o.y} v-34`);E(lv.dark>.3?'#ffe08a':'#fff',o.x,o.y-37,5);break;
-    case'ball':g.save();g.translate(o.x,o.y);E('#0b1e3b33',2,4,30,8);g.translate(0,-24);E('#c6d8e8',0,0,29);E('#fff',-4,-5,23);g.rotate(o.rot);L('#a9c0d6',3,'M-13,-8 q6,-7 13,-3 M4,12 q7,0 9,-7');g.restore();break;
-    case'goal':L('#7d1622',8,`M32,${lv.len} v-150 M368,${lv.len} v-150`);P('#d92f3c',`M28,${lv.len-158} h344 v46 q-172,22 -344,0Z`);g.fillStyle='#fff';g.font='36px "Lilita One",Impact,sans-serif';g.textAlign='center';g.fillText('MÅL',200,lv.len-117);for(let i=0;i<12;i++)E(['#ffc94d','#fff','#5fe0c0'][i%3],44+i*28.500,lv.len-104+Math.sin(i/11*3.140)*11,4.500);break;
-    case'troll':{const x=p.x+Math.sin(T*1.300)*16*(gap/300);g.save();g.translate(clamp(x,60,340),p.y-gap+(state==='lost'?Math.min(endT*60,34):0));g.scale(.92,.92);drawTroll(T,state==='lost');g.restore();break}
-    case'me':{const a=p.crash>0;E('#0b1e3b2e',p.x+p.z*.12,p.y+4,Math.max(12,27-p.z*.08),7);
-      if(p.inv>0&&Math.floor(T*14)%2)break;
-      if(p.turbo>0)L('#ffc94d',5,`M${p.x-20},${p.y-20} v-54 M${p.x},${p.y-24} v-74 M${p.x+20},${p.y-20} v-54`);
-      g.save();g.translate(p.x,p.y-p.z);g.scale(.82,.82);
-      if(a){g.translate(0,-22);g.rotate((.8-p.crash)*9);g.translate(0,30);drawLeon({t:T,sad:1,air:1})}
-      else{if(p.z>0&&p.big){g.translate(0,-34);g.rotate(Math.sin(clamp((540-p.vz)/1080,0,1)*Math.PI)*.5);g.translate(0,34)}drawLeon({t:T,lean:clamp(p.vx/300,-1,1),air:p.z>0,sad:state==='lost'})}
-      g.restore();
-      if(a)for(let i=0;i<4;i++){const q=T*6+i*1.570;E('#ffc94d',p.x+Math.cos(q)*26,p.y-58+Math.sin(q)*8,3.500)}}
+
+  // ---- topplista ----
+  function renderTop(){
+    var res=load(K_RES,{});var names=Object.keys(res);
+    $("topInfo").textContent = names.length ? names.length+" testpanelister: "+names.join(", ") : "Inga poäng ännu. När gästerna skickar sina poäng öppnar du länken eller scannar deras QR-kod på den här enheten.";
+    var stats=BEERS.map(function(b,i){var sum=0,c=0;names.forEach(function(n){var t=res[n][i].slice(0,4).reduce(function(a,x){return a+x},0);if(t>0){sum+=t;c++}});return {i:i,avg:c?sum/c:0,c:c}});
+    stats.sort(function(a,b){return b.avg-a.avg});
+    var box=$("ranking");box.textContent="";
+    stats.forEach(function(s,pos){
+      var b=BEERS[s.i];
+      box.appendChild(el("div",{class:"rank"},[
+        el("div",{class:"pos",style:"color:"+b.c,text:String(pos+1)}),
+        el("div",{style:"flex:1;min-width:0"},[
+          el("div",{style:"display:flex;justify-content:space-between;gap:8px"},[el("b",{text:b.name}),el("b",{text:s.c?fmt(s.avg,1)+" / 20":"–"})]),
+          el("div",{class:"bar"},[el("div",{style:"width:"+(s.avg/20*100)+"%;background:"+b.c})]),
+          el("div",{class:"muted small",style:"margin-top:4px",text:s.c+" röster"})
+        ])
+      ]));
+    });
+    var rev=load(K_REV,false);$("facitHidden").hidden=rev;$("facitShown").hidden=!rev;
+    if(rev)renderFacit(res,names);
   }
-  for(const q of parts){g.globalAlpha=Math.min(1,q.a*1.600);E('#fff',q.x,q.y,q.r)}g.globalAlpha=1;
-  g.restore();
-  // mörker, väder
-  if(lv.dark){const r=g.createRadialGradient(p.x,py+70,60,p.x,py+130,H*.62),d=lv.dark;r.addColorStop(0,'rgba(12,24,60,0)');r.addColorStop(1,`rgba(12,24,60,${d})`);g.fillStyle=r;g.fillRect(0,0,W,H);
-    if(d>.3)aurora(.2)}
-  if(lv.storm){const r=g.createLinearGradient(0,py,0,H);r.addColorStop(0,'rgba(226,234,242,.05)');r.addColorStop(.75,'rgba(226,234,242,.93)');r.addColorStop(1,'rgba(226,234,242,.98)');g.fillStyle=r;g.fillRect(0,py,W,H)}
-  snowfall(lv.storm?190:45,dt,lv.storm?90+wind*4:12,lv.storm?90:-lv.v*.35);
-  for(const b of balls)if(b.w>0&&Math.floor(b.w*8)%2===0){P('#d92f3c',`M${b.x},${74} l22,38 h-44Z`);g.fillStyle='#fff';g.font='26px "Lilita One",Impact,sans-serif';g.textAlign='center';g.fillText('!',b.x,107)}
-}
-function aurora(a){g.globalAlpha=a;for(let k=0;k<3;k++){g.beginPath();const y=H*(.05+k*.055);for(let x=0;x<=W;x+=20)g.lineTo(x,y+Math.sin(x/70+T*.4+k*2)*18);for(let x=W;x>=0;x-=20)g.lineTo(x,y+H*.09+Math.sin(x/58+T*.3+k)*26);g.fillStyle=['#5fe0c0','#4fb6e0','#c58af0'][k];g.fill()}g.globalAlpha=1}
+  function renderFacit(res,names){
+    var box=$("facitShown");box.textContent="";
+    var t=el("table",{},[el("thead",{},[el("tr",{},[el("th",{text:"Öl"}),el("th",{class:"r",text:"Styrka"}),el("th",{class:"r",text:"Pris"}),el("th",{class:"r",text:"kr/l"})])])]);
+    var tb=el("tbody");
+    BEERS.forEach(function(b,i){tb.appendChild(el("tr",{},[el("td",{},[el("b",{text:(i+1)+". "+b.name,style:"color:"+b.c})]),el("td",{class:"r",text:(i===3?"ca ":"")+fmt(F[i][0],1)+" %"}),el("td",{class:"r",text:fmt(F[i][1],2)+" kr"}),el("td",{class:"r",text:F[i][3]})]))});
+    t.appendChild(tb);box.appendChild(t);
+    if(!names.length)return;
+    function best(idx,unit,dec){
+      var scored=names.map(function(n){var err=0,ok=0;res[n].forEach(function(b,i){if(b[idx]>0){err+=Math.abs(b[idx]-F[i][idx===4?1:0]);ok++}});return {n:n,err:err,ok:ok}}).filter(function(x){return x.ok===4});
+      scored.sort(function(a,b){return a.err-b.err});return scored;
+    }
+    [["Bästa prisgissare",4,"kr",2],["Bästa styrkegissare",5,"procentenheter",1]].forEach(function(a){
+      var list=best(a[1]);
+      if(!list.length){box.appendChild(el("p",{class:"muted small",style:"margin:0",text:a[0]+": ingen har gissat på alla fyra."}));return}
+      box.appendChild(el("div",{class:"award"},[
+        el("div",{},[el("div",{class:"small muted",text:a[0]}),el("b",{text:list[0].n}),el("div",{class:"small muted",text:"Totalt fel: "+fmt(list[0].err,a[3])+" "+a[2]})])
+      ]));
+    });
+    var g=el("table",{},[el("thead",{},[el("tr",{},[el("th",{text:"Gissningar"}),el("th",{class:"r",text:"1"}),el("th",{class:"r",text:"2"}),el("th",{class:"r",text:"3"}),el("th",{class:"r",text:"4"})])])]);
+    var gb=el("tbody");
+    names.forEach(function(n){
+      gb.appendChild(el("tr",{},[el("td",{},[el("b",{text:n}),el("div",{class:"muted small",text:"pris / styrka"})])].concat(res[n].map(function(b){return el("td",{class:"r",text:(b[4]?fmt(b[4],0):"–")+" kr\n"+(b[5]?fmt(b[5],1):"–")+" %",style:"white-space:pre-line"})}))));
+    });
+    g.appendChild(gb);box.appendChild(g);
+  }
 
-/* Affischen på start- och slutsidan */
-const STARS=Array.from({length:46},(_,i)=>[(i*97.3)%W,(i*53.7)%100/100,.7+(i%3)*.5]);
-function poster(dt,won){
-  g.setTransform(S*DPR,0,0,S*DPR,0,0);
-  g.fillStyle='#12264a';g.fillRect(0,0,W,H);
-  for(const [x,y,r] of STARS)E('#dbe8ff',x,y*H*.5,r);
-  aurora(.34);
-  const m=H*.5;
-  P('#24457c',`M0,${m} L60,${m-90} L105,${m-45} L190,${m-150} L262,${m-50} L320,${m-110} L400,${m-20} V${H} H0Z`);
-  P('#dfeaf6',`M60,${m-90} L42,${m-62} L58,${m-68} L70,${m-58} L80,${m-70}Z M190,${m-150} L158,${m-106} L180,${m-118} L194,${m-100} L206,${m-116} L222,${m-105}Z M320,${m-110} L298,${m-86} L318,${m-90} L330,${m-78} L344,${m-86}Z`);
-  P('#a9c4e2',`M0,${m+20} Q200,${m-50} 400,${m+20} V${H} H0Z`);
-  P('#e6f0f9',`M150,${m-14} Q250,${m-14} 250,${m-14} Q300,${m+160} 400,${H} H0 Q110,${m+160} 150,${m-14}Z`);
-  [[40,30,.6],[96,16,.5],[352,30,.62],[304,14,.5],[20,100,.95],[384,110,1],[62,64,.75],[338,70,.75]].forEach(([x,y,s],i)=>{g.save();g.translate(x,m+y);g.scale(s,s);tree(i%6,0,0);g.restore()});
-  g.save();g.translate(won?92:200,m+(won?84:72));g.scale(won?.8:1.450,won?.8:1.450);if(won)g.rotate(-.2);drawTroll(calm?0:T*(won?.3:.7),!won);g.restore();
-  L('#c4d7ec',16,`M200,${m+78} Q230,${m+120} 200,${H*.5+190}`);
-  E('#0b1e3b2e',200,H*.5+196,74,13);
-  g.save();g.translate(200,H*.5+188+(won?-Math.abs(Math.sin(T*4))*26:0));g.scale(2,2);drawLeon({t:calm?0:T*.6,lean:calm?.3:Math.sin(T*1.300)*.45,air:won});g.restore();
-  if(won){g.save();g.translate(312,m+150);P('#d92f3c','M-42,-60 h84 v66 h-84Z');P('#ffc94d','M-8,-60 h16 v66 h-16Z');P('#b32431','M-47,-74 h94 v18 h-94Z');P('#ffc94d','M-8,-74 h16 v18 h-16Z');L('#ffc94d',7,'M0,-76 q-34,-30 -28,-4 q12,8 28,4 q34,-30 28,-4 q-12,8 -28,4');g.restore();
-    for(let i=0;i<50;i++){g.fillStyle=['#ffc94d','#ff5e6c','#5fe0c0','#fff'][i%4];const x=(i*83.1)%W+Math.sin(T*2+i)*12,y=(i*61.7+T*(60+i%5*22))%H;g.save();g.translate(x,y);g.rotate(T*3+i);g.fillRect(-4,-2.500,8,5);g.restore()}}
-  snowfall(won?0:60,dt,10,34);
-}
+  // ---- navigering ----
+  function show(v){
+    view=v;
+    $("vJoin").hidden = !(v==="score" && !me);
+    $("vScore").hidden = !(v==="score" && me);
+    $("vTop").hidden = v!=="top";
+    $("tabs").hidden = !me && v!=="top";
+    $("tScore").setAttribute("aria-current",String(v==="score"));
+    $("tTop").setAttribute("aria-current",String(v==="top"));
+    if(v==="score"&&me){$("me").textContent=me;buildBeers()}
+    if(v==="top"){renderTop();var jq=$("joinQr");jq.textContent="";var s=qrSvg(BASE);if(s)jq.appendChild(s);else jq.textContent=BASE}
+    window.scrollTo(0,0);
+  }
+  $("joinBtn").addEventListener("click",function(){var n=$("name").value.trim();if(!n){$("name").focus();return}me=n.slice(0,30);save(K_ME,me);show("score")});
+  $("name").addEventListener("keydown",function(e){if(e.key==="Enter")$("joinBtn").click()});
+  $("logout").addEventListener("click",function(){me=null;save(K_ME,null);show("score")});
+  $("tScore").addEventListener("click",function(){show("score")});
+  $("tTop").addEventListener("click",function(){show("top")});
+  $("sendBtn").addEventListener("click",function(){
+    var url=resultUrl();
+    var text="Mina poäng från julölprovningen – "+me;
+    if(navigator.share){navigator.share({title:"Julens Jästa Juveler",text:text,url:url}).catch(function(){})}
+    else if(navigator.clipboard){navigator.clipboard.writeText(url).then(function(){toast("Länken är kopierad – skicka den till värden")})}
+    else{prompt("Kopiera länken och skicka till värden:",url)}
+  });
+  $("qrBtn").addEventListener("click",function(){var box=$("myQrBox");box.textContent="";var s=qrSvg(resultUrl());if(s)box.appendChild(s);$("myQr").hidden=false;$("myQr").scrollIntoView({behavior:"smooth",block:"center"})});
+  $("revealBtn").addEventListener("click",function(){if(confirm("Avslöja facit för alla som tittar på den här skärmen?")){save(K_REV,true);renderTop()}});
+  $("clearBtn").addEventListener("click",function(){if(confirm("Ta bort alla inskickade poäng och dölj facit igen?")){save(K_RES,{});save(K_REV,false);renderTop()}});
 
-/* ---------- Skärmar ---------- */
-const SCR=['title','intro','pause','lost','clear','puz','win'];
-const show=id=>{SCR.forEach(s=>$(s).hidden=s!==id);$('hud').hidden=!!id&&id!=='pause'};
-const sv=s=>s.toFixed(1).replace('.',',')+' s';
-const done=()=>save.open>=6;
-function ballsRow(el,tap){el.innerHTML='';LV.forEach((l,i)=>{const b=document.createElement(tap?'button':'div'),on=i<save.open;b.className='ball'+(on?' got':'')+(tap&&i===save.open?' now':'');const s=document.createElement('span');s.textContent=on?l.letter:i+1;b.append(s);if(tap){b.setAttribute('aria-label','Bana '+(i+1)+', '+l.name);b.disabled=i>save.open;b.onclick=()=>intro(i)}el.append(b)})}
-function menu(){state='menu';playing=false;show('title');ballsRow($('balls'),true);$('bStart').textContent=done()?'Lös ordet':save.open?'Åk vidare':'Åk!'}
-function intro(i){audio();build(i);state='intro';render(0);$('iNo').textContent='Bana '+(i+1)+' av 6';$('iName').textContent=lv.name;$('iTip').textContent=lv.tip;$('iHow').hidden=i>1;show('intro')}
-function start(){audio();key=0;held.clear();state='play';stepN=0;nextT=0;playing=true;show(null);say('Åk!',.8)}
-function lost(){save.fails[cur]=(save.fails[cur]||0)+1;keep();const pc=Math.round(p.y/lv.len*100);$('lTxt').textContent=`Du kom ${pc} % av vägen.`+(save.fails[cur]>1?' Storglufsen börjar bli lite tröttare nu.':'');show('lost')}
-function cleared(){
-  const b=save.best[cur],rec=!b||run<b;if(rec)save.best[cur]=+run.toFixed(2);save.open=Math.max(save.open,cur+1);keep();
-  const l=$('letter');l.firstChild.textContent=lv.letter;l.style.animation='none';l.offsetWidth;l.style.animation='';
-  $('cTxt').textContent=`Tid: ${sv(run)}`+(rec&&b?', nytt rekord!':rec?'':`. Rekord: ${sv(save.best[cur])}`);
-  ballsRow($('balls2'));$('bNext').textContent=cur===5||done()?'Lös ordet':'Nästa bana';show('clear')}
-let pick=[],miss=0;
-function puzzle(){state='puz';build(5);pick=[];show('puz');drawPuz()}
-function drawPuz(){
-  const s=$('slots'),t=$('tiles');s.innerHTML=t.innerHTML='';
-  for(let i=0;i<6;i++){const b=document.createElement('button');if(pick[i]!=null){b.className='f';b.textContent=LV[pick[i]].letter;b.onclick=()=>{pick.splice(i,1);sfx.tick();drawPuz()}}else b.setAttribute('aria-label','Tom plats '+(i+1));s.append(b);
-    const q=document.createElement('button');q.textContent=LV[i].letter;if(pick.includes(i))q.className='used';q.onclick=()=>{audio();if(pick.length>5)return;pick.push(i);sfx.tick();drawPuz();if(pick.length===6)check()};t.append(q)}
-}
-function check(){
-  if(pick.map(i=>LV[i].letter).join('')===WORD){setTimeout(()=>{state='won';T=0;$('wTxt').textContent='Din sammanlagda tid: '+sv(save.best.reduce((a,b)=>a+(b||0),0));show('win');sfx.win()},350);return}
-  miss++;sfx.bad();const s=$('slots');s.classList.add('bad');
-  $('pTxt').textContent=miss<2?'Nja, inte riktigt. Prova igen!':miss<4?'Tips: den trivs högt upp och åker ofta med på skidresan.':'Tips: ordet börjar på T och slutar på X.';
-  setTimeout(()=>{s.classList.remove('bad');pick=[];drawPuz()},650)}
-$('bStart').onclick=()=>{audio();done()?puzzle():intro(save.open)};
-$('bGo').onclick=start;$('bRetry').onclick=()=>{build(cur);start()};
-$('bNext').onclick=()=>done()?puzzle():intro(cur+1);
-for(const i of['bMenu','bMenu2','bMenu3','bMenu4'])$(i).onclick=menu;
-const pause=()=>{if(state==='play'){state='pause';playing=false;show('pause')}};
-$('bPause').onclick=pause;$('bRes').onclick=()=>{audio();state='play';playing=true;show(null)};
-$('bSnd').onclick=()=>{muted=!muted;audio();if(master)master.gain.value=muted?0:.5;$('wav').setAttribute('d',muted?'M17 9l5 6M22 9l-5 6':'M17 9q2.500 3 0 6')};
-document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();ac?.suspend?.()}else ac?.resume?.()});
-
-/* ---------- Styrning ---------- */
-let key=0;const held=new Map(),keys=new Set();
-cv.addEventListener('pointerdown',e=>{e.preventDefault();if(state!=='play')return;try{cv.setPointerCapture(e.pointerId)}catch(_){}
-  if(held.size)jump();p.tx=p.x;held.set(e.pointerId,{x:e.clientX,y:e.clientY,t:performance.now(),m:0,first:!held.size,fy:e.clientY,ft:performance.now()})});
-cv.addEventListener('pointermove',e=>{const h=held.get(e.pointerId);if(!h)return;const d=(e.clientX-h.x)/S;h.m+=Math.abs(e.clientX-h.x);h.x=e.clientX;
-  if(h.first&&state==='play'&&p.crash<=0)p.tx=clamp(p.tx+d*1.500,eL(p.y),eR(p.y));
-  const n=performance.now();if(n-h.ft>130){h.ft=n;h.fy=e.clientY}else if(h.fy-e.clientY>34){jump();h.fy=e.clientY;h.m=99}});
-const up=e=>{const h=held.get(e.pointerId);if(!h)return;held.delete(e.pointerId);if(e.type==='pointerup'&&h.first&&performance.now()-h.t<230&&h.m<14)jump()};
-cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-addEventListener('contextmenu',e=>e.preventDefault());
-const kd=()=>{const was=key;key=(keys.has('ArrowRight')||keys.has('d')?1:0)-(keys.has('ArrowLeft')||keys.has('a')?1:0);if(was&&!key&&p)p.tx=p.x};
-addEventListener('keydown',e=>{keys.add(e.key);kd();if([' ','ArrowUp'].includes(e.key)&&state==='play'){e.preventDefault();jump()}if(e.key==='Escape')pause()});
-addEventListener('keyup',e=>{keys.delete(e.key);kd()});
-
-/* ---------- Kör ---------- */
-function size(){const vw=innerWidth,vh=innerHeight,w=Math.min(vw,vh*.68);stage.style.width=w+'px';stage.style.height=vh+'px';DPR=Math.min(2,devicePixelRatio||1);S=w/W;H=vh/S;cv.width=Math.round(w*DPR);cv.height=Math.round(vh*DPR);for(const k in cache)delete cache[k]}
-addEventListener('resize',size);size();build(0);
-let last=0;
-function frame(now){
-  requestAnimationFrame(frame);
-  const dt=Math.min(.034,(now-last)/1000||0);last=now;
-  if(state==='menu'||state==='won'){T+=dt;poster(dt,state==='won');return}
-  if(state==='play'){update(dt/2);if(state==='play')update(dt/2);music()}
-  if(state==='lost'){T+=dt;gap=Math.max(gap-dt*20,36);if((endT+=dt)>1.200&&$('lost').hidden)lost()}
-  if(state==='goal'){T+=dt;p.v=Math.max(0,p.v-dt*260);p.y+=p.v*dt;p.vx*=.9;gap+=dt*160;if(p.z>0){p.vz-=1000*dt;p.z=Math.max(0,p.z+p.vz*dt)}if((endT+=dt)>1.400&&$('clear').hidden)cleared()}
-  if(state==='pause'||state==='intro'||state==='puz'){render(0);return}
-  fx(dt);render(dt);
-  $('fill').style.width=$('me').style.left=clamp(p.y/lv.len*100,0,100)+'%';
-  $('tr').style.left=clamp(p.y/lv.len*100-gap/380*26,0,100)+'%';
-  [...$('pips').children].forEach((s,i)=>s.className=i<p.candy||p.turbo>0?'on':'');
-}
-menu();requestAnimationFrame(frame);
-/*TEST*/
-}
+  show(view);
+})();
 </script>
 </body>
 </html>
